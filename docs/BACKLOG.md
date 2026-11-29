@@ -697,9 +697,11 @@ Acceptance
 
 ## B-28 · Missing numbers become actions; one profit number · IN PROGRESS
 
-B28h in progress: JV desk input-specific gaps and a guarded existing evidence
-focus command. No new calculator, fields, writer or safety gate. Full suite and
-release pending; other Today missing-value faces still require a bounded slice.
+B28h [#565](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/565) released
+8c6055e: JV desk input-specific gaps and a guarded existing evidence-focus
+command; hosted358/0/0, automatic deployment/public static proof PASS. No new
+calculator, fields, writer or safety gate. Other Today missing-value faces still
+require a bounded slice; full B28 remains IN PROGRESS.
 
 B28g [#563](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/563) released
 3ce3d86: Pipeline missing criteria inputs -> canonical buyer/deal navigation;
