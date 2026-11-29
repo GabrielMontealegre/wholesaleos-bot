@@ -1,5 +1,35 @@
 # Backlog
 
+## Latest Run Summary (2026-11-29 UTC, B28h JV Inputs Released)
+
+B28h [#565](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/565)
+RELEASED8c6055e7d9ddef5f69e39abf1018562c689671d9. Reviewed rebased
+head9d0d00eb589e416291de0b944823c32f65508993 hosted46212099116 PASS358/0/0.
+Automatic deployment8138701569 SUCCESS; public health200 and exact dashboard/app/
+TodayJSv21/JVdeskJSv3 static checks PASS. No private production read/login/UI,
+real import, provider/business action or manual Railway operation.
+
+Architect [#566](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/566)
+answer7230964474 authorized the separate wrong-PIN fixture prerequisite
+[#567](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/567).
+Its first hosted46210357796 PASS356/0/0; merge3882af1b16f6f34f2304cfcfa5d6e141be31600c,
+auto8138504500 SUCCESS and public health/exact dashboard/app PASS. Only the
+negative fixture changed, with a guard against every configured fixture PIN;
+all original 401/403/429 assertions and auth runtime remain unchanged.
+Then #565 was rebased once; range-diff confirmed its slice was unchanged.
+Original #565 hosted45755811908 FAILED357/1/0 and local327/31/0 remain retained,
+without unchanged retries or waiver. Prerequisite local117/239/0 total356 remains
+FAILED (215 MODULE_NOT_FOUND markers observed, not attribution of every failure);
+its focused local test exited before fixture health. No reruns of those results.
+
+JV missing inputs and exact guarded evidence-focus action are released; pure,
+three-size actual UI/negative checks, existing JV/plain-card regressions and
+three inspected synthetic captures are retained. No backend/DTO/calculator/
+writer/source/value/privacy/consent/readiness change. Full B28 IN PROGRESS:
+review remaining active Today missing-number surfaces before claiming complete,
+then continue B29-B35 in D068 order. B19/source activation remains owner-blocked.
+This docs-only record requires its own exact-head hosted gate.
+
 ## Latest Run Summary (2026-11-26 UTC, B28h JV Inputs In Progress)
 
 JV workspace missing asking/value/buyer-ceiling numbers now name the input gap.
