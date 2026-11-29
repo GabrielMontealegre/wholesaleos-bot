@@ -2,17 +2,26 @@
 
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
-569b IN PROGRESS: genuinely new #572 architect answer7260400440
+569b [#574](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/574)
+RELEASED57708995a551eb1625c126329a47d1b658f71fdd. Exacthead893bb492c739d7dff21ba510d327b2a2e37d908c
+firsthosted46300693911 PASS361/0/0; auto8150394908 SUCCESS; public health200 and
+exact dashboard/app static checks PASS. No private production read/login/UI,
+real export/import/provider/business action or manual Railway. Local76195 was
+still running when this record was prepared; retain terminal result in PR body
+and recovery checkpoint without retry. Hosted exact-head gate is authoritative.
+
+Genuinely new #572 architect answer7260400440
 (2026-11-29T18:20:11Z) unblocks synthetic additive v3 work. First pure validator
 and deterministic cadence projection retain exact inherited v2 shape, reject
 duplicate property/source events and invalid refusal/time data, withhold source-
 less contacts and retain unlinked events. 24h/72h/7-day/weekly ladder uses only
 logged outbound touches and resets after an inbound reply/new outbound touch.
-Pure negative/spies and old v1/v2/review/agent-schedule tests PASS; full gates pending.
+Pure negative/spies and old v1/v2/review/agent-schedule tests PASS; first hosted361/0/0.
 This is a building block: no endpoint, upload version, UI, writer, canonical record,
 deadline authority, net-spread calculation or contact command is activated.
 Next: reviewed v3 reader/validator transport integration, provenance/date/contact-
 safe projection and UI using synthetic fixtures only. Full569 NOT DONE.
+This docs-only record reuses local precheck evidence; own exact-head hosted gate required.
 
 New architect/owner [#569](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/569)
 supersedes D068 order: B28h was already released, so no new B28-B35 slice starts.

@@ -1,5 +1,18 @@
 # Decisions
 
+VERIFIED 2026-11-29 UTC: pure569b574 RELEASED57708995a551eb1625c126329a47d1b658f71fdd.
+Reviewed head893bb492c739d7dff21ba510d327b2a2e37d908c first hosted46300693911
+PASS361/0/0; auto8150394908 SUCCESS; public health200/exact dashboard/app PASS.
+Watch29647 and deployment wait47108 TERMINALSUCCESS; no retries or waiver.
+Local76195 still running at record preparation, retained569b-local-suite.log;
+await terminal naturally and record actual counts in PR body/recovery checkpoint.
+No unchanged rerun for this documentation-only record; own hosted gate required.
+Pure/legacy focused tests PASS; no existing assertion changed or local workaround.
+V3 remains disabled in production upload/UI; only synthetic tests consume helper.
+No raw exports read, real imports, provider/business actions, private production
+read/login/UI or manual Railway. Full569 NOT DONE: reviewed signed v3 reader/
+transport/source-date-contact-safe projection/UI still required; B28-B35 held.
+
 ASSUMED / ARCHITECT-APPROVED 2026-11-29 UTC: #572 answer7260400440
 (2026-11-29T18:20:11Z) supplies additive v3 synthetic contract and cadence.
 Its heading's D069-candidate name does not replace existing D069 hosted lock-off.
