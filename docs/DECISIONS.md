@@ -1,5 +1,20 @@
 # Decisions
 
+VERIFIED 2026-11-29 UTC: first569a571 RELEASED c845090b4b26b2a7ae3fba6810aa8a2fba800f5a.
+Reviewed head261a01bd04713862d1c2ef8b8dc87d4dbae917a6 firsthosted46289027972
+PASS360/0/0, auto8148859521 SUCCESS, public health200/exact dashboard/app/
+assistant-model5/assistant-sheet6/workspace-style18 PASS. Auth controls not probed;
+no private production read/login/UI, real export/import/provider/business action.
+Local98275 PASS360/0/0 retained; final target-binding guard added during precheck
+and final focused UI passed; final exact-head hosted gate authoritative.
+Pure/newactual1366/400/412/oldassistant/DecisionDeskUI PASS; six synthetic captures
+inspected. Direct first UI launch lacked express before load; pre-existing
+documented hermetic runtime passed without install. Screenshot positioning only
+corrected after success. No existing assertions changed. Unrelated test-generated
+proof exports preserved unstaged. Full569 NOT DONE, next dependent ingestion/
+lifecycle contract asked via needs-architect572; own question is not an answer.
+B28-B35 held per owner569;570 follows569. Docs-only record needs its own gate.
+
 ASSUMED 2026-11-29 UTC: owner-priority569 supersedes D068's run order. B28h
 was already released; pause further B28-B35 slices. First569a is a read-only
 follow-up REVIEW list over existing validated v1/v2 assistant receipts. Include

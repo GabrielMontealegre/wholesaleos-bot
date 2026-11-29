@@ -8,18 +8,36 @@ Do569 before every other item; then presentation570 in its ordered PRs. Full B28
 remains IN PROGRESS, not completed or abandoned. No real exports/import/provider/
 outreach/business operations are authorized by this implementation.
 
-569a IN PROGRESS: existing v1/v2 snapshots gain an all-deal follow-up review
+569a [#571](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/571)
+RELEASED c845090b4b26b2a7ae3fba6810aa8a2fba800f5a. Reviewed head261a01b first
+hosted46289027972 PASS360/0/0; automatic8148859521 SUCCESS; public health200 and
+exact dashboard/app/assistant-model5/assistant-sheet6/workspace-style18 PASS.
+Local98275 PASS360/0/0, retained569a-local-suite.log. Final target-binding guard
+was strengthened after that precheck began and its final focused UI passed;
+exact final-head hosted gate is authoritative. No unchanged retries or waiver.
+
+Existing v1/v2 snapshots now have an all-deal follow-up review
 list with reported roles, asking/offer/buyer number, labeled fee range, latest
 reported entry, update clock and one exact existing-detail action. Legacy
 closed/dead labels never remove a row. Missing channel/due/costs remain unknown;
 no fabricated net spread, refusal, cadence or contact consent. No cross-file
-property binding. Pure model tests pass; actual UI/full hosted/release gates
-pending. ASSUMED scope and writer/reader trace in DECISIONS.
+property binding. Pure model, actual1366/400/412 current-target/negative tests,
+old assistant/Decision Desk regressions and six inspected synthetic captures PASS.
+First direct UI launch lacked express before test load; documented existing
+hermetic runtime passed, no install/runtime workaround. Capture position alone
+was corrected after the first pass. No existing assertion changed. ASSUMED scope
+and trace in DECISIONS. Local suite generated two unrelated proof exports; left
+unstaged and preserved. No private production read/login/UI, real import,
+provider/business action or manual Railway. This is not full569 completion.
 
 Full569 remains open: typed owner lead/interaction/deadline/identity source
 contract, safe preview/import, deduplication with explicit identity, refusal and
 Past due lanes, 24h/72h/7-day/weekly cadence and operator-only channel mix.
-570 remains downstream; no reference content/private exports have been read.
+Dependent ingestion/lifecycle slice awaits a bounded contract and synthetic
+fixtures in [#572](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/572).
+Own question is NOT an architect answer; no speculative format adapter or property
+binding. 570 remains downstream; no reference content/private exports read.
+This docs-only release record reuses local proof and requires its own hosted gate.
 
 ## Latest Run Summary (2026-11-29 UTC, B28h JV Inputs Released)
 
