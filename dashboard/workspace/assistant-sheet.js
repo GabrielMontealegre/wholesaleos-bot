@@ -43,14 +43,30 @@
       host.querySelector('#assistant-recorded-open').title='Open recorded work';
       host.querySelector('#assistant-recorded-open').addEventListener('click',function(){if(typeof options.onRecordedWork==='function')options.onRecordedWork();});
       host.querySelectorAll('[data-assistant-deal]').forEach(function(b){b.addEventListener('click',function(){detail(b.dataset.assistantDeal);});});
+      var reviewReceipt=view&&view.receipt_id;
+      host.querySelectorAll('[data-follow-up-review]').forEach(function(button){var reviewId=button.dataset.followUpReview;button.addEventListener('click',function(){
+        if(!active||reading||busy||!host.isConnected||!host.contains(button)||!view||view.receipt_id!==reviewReceipt||button.dataset.followUpReview!==reviewId)return;
+        var rows=view.follow_up_review.filter(function(row){return row.deal.id===reviewId;});
+        if(rows.length===1)detail(rows[0].deal.id);
+      });});
       host.querySelectorAll('[data-assistant-check]').forEach(function(b){b.addEventListener('change',function(){mark(b);});});
       host.querySelectorAll('[data-assistant-copy]').forEach(function(b){b.addEventListener('click',function(){copyText(Number(b.dataset.assistantCopy));});});
       var search=host.querySelector('#assistant-buyer-search');if(search){search.value=query;search.addEventListener('input',function(){query=search.value.slice(0,200);buyers();});}
       if(view&&view.decision_desk)bindDesk();
       actionsDisabled();if(view)buyers();
     }
+    function followUpReview(){
+      var rows=view.follow_up_review.map(function(row){var d=row.deal,entry=row.last_reported_entry;
+        var labels={ask:'Asking',our_offer:'Our offer'};
+        var money=Object.keys(labels).map(function(key){return '<div><dt>'+labels[key]+' (reported)</dt><dd>'+c.escape(dollars(d.numbers[key]))+'</dd></div>';}).join('');
+        return '<li data-follow-up-row><h4>'+c.escape(d.name)+'</h4><p>'+c.escape(d.people.map(function(p){return p.name+' ('+p.role+')';}).join(' · ')||'People and roles not reported')+'</p><p>Needs follow-up review · Reported stage: '+c.escape(stageNames[d.stage])+'</p>'+
+          '<dl class="ws-follow-up-money">'+money+'<div><dt>Buyer number (reported)</dt><dd>'+c.escape(dollars(d.numbers.buyer_number.amount))+' · '+c.escape(d.numbers.buyer_number.buyer||'Buyer not reported')+'</dd></div><div><dt>Fee estimate (reported, costs not confirmed)</dt><dd>'+c.escape(row.reported_fee_floor===null?'Not reported as a complete range':dollars(d.numbers.fee_estimate_low)+' - '+dollars(d.numbers.fee_estimate_high))+'</dd></div></dl>'+
+          '<p>Last reported entry: '+c.escape(entry?stamp(entry.at):'Not reported')+'</p>'+(entry?'<blockquote>'+c.escape(entry.text)+'</blockquote>':'')+'<p>Contact channel: Not reported · Next touch due: Not reported</p><p>Next reported move: '+c.escape(d.needs_gabriel||d.next_seller||d.next_buyer||'Not reported')+'</p><p>Updated '+c.escape(stamp(d.updated_at))+'</p>'+source(d.provenance)+'<button type="button" class="ws-button" data-follow-up-review="'+c.escape(d.id)+'">'+c.icon('list-checks')+'<span>Review reported deal</span></button></li>';
+      }).join('');
+      return '<section class="ws-assistant-group ws-follow-up-review" aria-label="Follow-up review"><h3>Follow-up review</h3>'+(rows?'<ul class="ws-list ws-assistant-rows">'+rows+'</ul>':empty())+'</section>';
+    }
     function sheet(){
-      if(view.decision_desk)return desk.markup(view,{answers:answerRows,notes:notes,ready:answerReady,busy:answerBusy,uncertain:answerUnknown,message:answerMessage,tab:deskTab},{c:c,stamp:stamp,dollars:dollars});
+      if(view.decision_desk)return followUpReview()+desk.markup(view,{answers:answerRows,notes:notes,ready:answerReady,busy:answerBusy,uncertain:answerUnknown,message:answerMessage,tab:deskTab},{c:c,stamp:stamp,dollars:dollars});
       var next=view.needs_next;
       var top=next?'<button class="ws-assistant-next" data-assistant-deal="'+c.escape(next.id)+'"><strong>'+c.escape(next.needs_gabriel)+'</strong><span>'+c.escape(next.name)+'</span>'+source(next.provenance)+'</button>':empty();
       var calls=view.calls.map(function(r){return '<li>'+person(r.name,r.role)+'<p>Why: '+c.escape(r.why)+'</p><p>'+c.escape(r.phone||'Phone not reported')+'</p><ul>'+r.questions.map(function(q){return '<li>'+c.escape(q)+'</li>';}).join('')+'</ul>'+source(r.provenance)+(r.href?'<a class="ws-button" href="'+c.escape(r.href)+'">Call '+c.escape(r.name)+'</a>':'<p class="ws-muted">Phone not reported or not usable.</p>')+'</li>';}).join('');
@@ -59,7 +75,7 @@
       var deals=view.stages.map(function(group){return '<section class="ws-assistant-stage"><h4>'+stageNames[group.stage]+'</h4>'+(group.deals.length?'<ul class="ws-list ws-assistant-deals">'+group.deals.map(function(d){return '<li><button class="ws-assistant-deal" data-assistant-deal="'+c.escape(d.id)+'"><strong>'+c.escape(d.name)+'</strong><span>'+c.escape(stageNames[d.stage])+'</span><span>'+c.escape(fee(d))+'</span><span>Buyer price: '+c.escape(dollars(d.numbers.buyer_number.amount))+'</span><span>Seller next: '+c.escape(d.next_seller||'Not reported')+'</span><span>Buyer next: '+c.escape(d.next_buyer||'Not reported')+'</span>'+source(d.provenance)+'</button></li>';}).join('')+'</ul>':empty())+'</section>';}).join('');
       var funds=view.buyers.filter(function(b){return b.reported_pof===true;}).length,unknown=view.buyers.filter(function(b){return b.reported_pof===null;}).length;
       var recent=view.recent_replies.length?'<h4>Top 10 buyers by most recent reply</h4><ul class="ws-list ws-assistant-rows" data-assistant-recent-buyers>'+view.recent_replies.map(function(b){return buyerRow(b,true);}).join('')+'</ul>':'<p class="ws-muted">No reply times reported in this assistant file.</p>';
-      return section('Do this next',top)+section('Calls',calls?'<ul class="ws-list ws-assistant-rows">'+calls+'</ul>':empty())+section('Texts to send',texts?'<ul class="ws-list ws-assistant-rows">'+texts+'</ul>':empty())+section('Emails waiting on you',emails?'<ul class="ws-list ws-assistant-rows">'+emails+'</ul>':empty())+section('Deals by stage',deals)+section('Buyers','<p>'+view.reported_approved_buyers+' reported approved · Not independently verified</p>'+c.badge('Proof of funds reported: '+funds+' yes · '+unknown+' unknown','neutral')+source({generated_at:view.generated_at,source_file:view.filename})+recent+c.button({label:'All reported buyers',icon:'users',id:'assistant-buyers-open'}));
+      return followUpReview()+section('Do this next',top)+section('Calls',calls?'<ul class="ws-list ws-assistant-rows">'+calls+'</ul>':empty())+section('Texts to send',texts?'<ul class="ws-list ws-assistant-rows">'+texts+'</ul>':empty())+section('Emails waiting on you',emails?'<ul class="ws-list ws-assistant-rows">'+emails+'</ul>':empty())+section('Deals by stage',deals)+section('Buyers','<p>'+view.reported_approved_buyers+' reported approved · Not independently verified</p>'+c.badge('Proof of funds reported: '+funds+' yes · '+unknown+' unknown','neutral')+source({generated_at:view.generated_at,source_file:view.filename})+recent+c.button({label:'All reported buyers',icon:'users',id:'assistant-buyers-open'}));
     }
     function bindDesk(){
       var items=desk.items(view),tabs=['desk','agents','outreach'];

@@ -105,7 +105,19 @@
           answered:source.outreach.filter(function(row){return row.answered===true;}).length,
           follow_ups_due:today===null?null:source.outreach.filter(function(row){return row.answered!==true&&row.follow_up_on!==null&&row.follow_up_on<=today;}).length} };
     }
+    // Legacy stages and free-text logs cannot prove refusal, expiry or property identity.
+    var followUpReview = deals.map(function(deal) {
+      var low=deal.numbers.fee_estimate_low, high=deal.numbers.fee_estimate_high;
+      var estimate=low!==null && high!==null && high>0 ? low : null;
+      var log=deal.log.slice().sort(function(a,b){return a.at<b.at?1:a.at>b.at?-1:0;});
+      return {deal:deal,reported_fee_floor:estimate,last_reported_entry:log[0] || null};
+    }).sort(function(a,b){
+      if(a.reported_fee_floor!==null && b.reported_fee_floor===null)return -1;
+      if(a.reported_fee_floor===null && b.reported_fee_floor!==null)return 1;
+      return (b.reported_fee_floor || 0)-(a.reported_fee_floor || 0) || (a.deal.id<b.deal.id?-1:a.deal.id>b.deal.id?1:0);
+    });
     return Object.assign({ receipt_id:receipt.id,file_sha256:receipt.file_sha256,generated_at:source.generated_at,imported_at:receipt.imported_at,filename:receipt.filename,
+      follow_up_review:followUpReview,
       needs_next:needs[0] || null,calls:calls,texts:texts.filter(function(r){return r.status==='drafted';}),emails:emails,
       stages:STAGES.map(function(stage){return {stage:stage,deals:deals.filter(function(d){return d.stage===stage;})};}),buyers:buyers,
       reported_approved_buyers:buyers.filter(function(b){return b.reported_approval==='approved';}).length,recent_replies:buyers.filter(function(b){return b.last_reply_at!==null;}).sort(function(a,b){return Date.parse(b.last_reply_at)-Date.parse(a.last_reply_at);}).slice(0,10) },extension);

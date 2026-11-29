@@ -1,5 +1,27 @@
 # Decisions
 
+ASSUMED 2026-11-29 UTC: owner-priority569 supersedes D068's run order. B28h
+was already released; pause further B28-B35 slices. First569a is a read-only
+follow-up REVIEW list over existing validated v1/v2 assistant receipts. Include
+every reported deal, including closed/dead stages, because neither stage nor
+free-text log proves refusal, consent or deadline. Preserve stage as reported
+metadata and existing detail reader. No text classification or canonical write.
+Sort complete, nonzero reported fee ranges by their lower bound, then exact ID;
+unknown/incomplete/zero-only ranges follow. These are reported estimates, NOT
+net profit after closing costs. Keep missing costs, contact channel and next due
+unknown; latest log entry is labeled reported entry, never a sent/replied touch.
+No property deduplication by names, addresses, file paths or equal IDs across
+receipts (D067f). Existing exact IDs only select one current receipt's detail.
+Trace: explicit snapshot upload -> appendSnapshot/decodeSnapshot -> latestSnapshot
+per operator -> existing admin GET -> assistant-model.project -> follow_up_review
+-> assistant-sheet -> existing detail drawer; draw/receipt/host/current-row guards
+reject detached, forged and loading actions. The button's original target is
+bound, rejecting even another valid current deal ID. Existing request abort,
+401/403 handling and Decision Desk answer writer untouched. No schema, backend/DTO, writer, import,
+provider, contact link or business action added. Full569 still needs typed owner
+lead/interaction/deadline/identity/provenance ingestion, cadence, refusal/past-due
+lanes and channel commands. This first list is not full569 completion. AGENTS3/5.
+
 VERIFIED 2026-11-29 UTC: B28h565 RELEASED8c6055e7d9ddef5f69e39abf1018562c689671d9,
 head9d0d00eb589e416291de0b944823c32f65508993 hosted46212099116 PASS358/0/0.
 Auto8138701569 SUCCESS; public health200/exact dashboard/app/Today21/JVdesk3

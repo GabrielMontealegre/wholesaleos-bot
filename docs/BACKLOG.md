@@ -1,5 +1,26 @@
 # Backlog
 
+## Owner Priority569 (2026-11-29): Deal Desk First
+
+New architect/owner [#569](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/569)
+supersedes D068 order: B28h was already released, so no new B28-B35 slice starts.
+Do569 before every other item; then presentation570 in its ordered PRs. Full B28
+remains IN PROGRESS, not completed or abandoned. No real exports/import/provider/
+outreach/business operations are authorized by this implementation.
+
+569a IN PROGRESS: existing v1/v2 snapshots gain an all-deal follow-up review
+list with reported roles, asking/offer/buyer number, labeled fee range, latest
+reported entry, update clock and one exact existing-detail action. Legacy
+closed/dead labels never remove a row. Missing channel/due/costs remain unknown;
+no fabricated net spread, refusal, cadence or contact consent. No cross-file
+property binding. Pure model tests pass; actual UI/full hosted/release gates
+pending. ASSUMED scope and writer/reader trace in DECISIONS.
+
+Full569 remains open: typed owner lead/interaction/deadline/identity source
+contract, safe preview/import, deduplication with explicit identity, refusal and
+Past due lanes, 24h/72h/7-day/weekly cadence and operator-only channel mix.
+570 remains downstream; no reference content/private exports have been read.
+
 ## Latest Run Summary (2026-11-29 UTC, B28h JV Inputs Released)
 
 B28h [#565](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/565)
