@@ -1,5 +1,33 @@
 # Decisions
 
+VERIFIED 2026-11-29 UTC: B28h565 RELEASED8c6055e7d9ddef5f69e39abf1018562c689671d9,
+head9d0d00eb589e416291de0b944823c32f65508993 hosted46212099116 PASS358/0/0.
+Auto8138701569 SUCCESS; public health200/exact dashboard/app/Today21/JVdesk3
+static checks PASS, auth_controls_checked=false. No private production read,
+login/UI, real import/provider/business action or manual Railway operation.
+Pure/actual1366/400/412 exact-focus/negative tests, old JV/plain-card checks
+and three inspected synthetic captures retained. Full B28 remains IN PROGRESS.
+
+VERIFIED 2026-11-29 UTC: architect566 comment7230964474 permits a separate
+test-only prerequisite before rebasing565. Source confirms runtimePin draws
+3000-7999 for both configured admin and seeded user PINs and for the former
+negative rate-limit requests. Prerequisite567 uses the authorized fixed
+nonmatching synthetic fixture plus one guard against admin/all seeded user PINs.
+All original assertions, including attempts1-5 HTTP401 and attempt6 HTTP429/
+LOGIN_RATE_LIMITED, remain unchanged; no auth runtime/limiter changes.
+567headc4523e59214e3858b76eb123c711c06cfd2ec662 firsthosted46210357796
+PASS356/0/0, merge3882af1b16f6f34f2304cfcfa5d6e141be31600c, auto8138504500
+SUCCESS, public health/exact dashboard/app PASS. The original565 hosted failure
+357/1/0 and local327/31/0 remain retained. Prerequisite local117/239/0 total356
+remains FAILED; 215 MODULE_NOT_FOUND markers observed, no blanket cause claim.
+Focused local exited before fixture health. No unchanged retries/waiver.
+565rebase range-diff proves the original JV slice stayed unchanged.
+
+ASSUMED 2026-11-29 UTC: record prerequisite outcomes here after the one-file
+567 PR, because architect566 limited that PR to the test file. No new product
+behavior or safety assumption; this docs-only record reuses retained local
+evidence and requires its own exact-head hosted gate -- AGENTS3/4, D067a.
+
 ASSUMED 2026-11-26 UTC: B28h is limited to the JV desk's missing asking price,
 reviewed value range and current derived buyer ceiling. Name the gap without
 blaming one input as the cause. Review recorded deal inputs focuses the existing
