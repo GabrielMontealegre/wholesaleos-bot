@@ -200,9 +200,11 @@ function cookieFrom(response) {
   const rateServer = spawnServer(ratePort, Object.assign({}, commonEnv, { WOS_PAIRING_STATE_PATH: path.join(tmp, 'rate-pairings.json') }));
   await waitFor(rateBase, rateServer);
   try {
+    const wrongPin = '9991';
+    assert.ok([pin, ...users.map((user) => user.pin).filter(Boolean)].every((configuredPin) => configuredPin !== wrongPin), 'rate-limit fixture differs from every configured PIN');
     let result;
     for (let attempt = 1; attempt <= 6; attempt += 1) {
-      result = await api(rateBase, 'POST', '/api/auth/login', { body: { pin: runtimePin() } });
+      result = await api(rateBase, 'POST', '/api/auth/login', { body: { pin: wrongPin } });
       if (attempt <= 5) assert.strictEqual(result.status, 401);
     }
     assert.strictEqual(result.status, 429);
