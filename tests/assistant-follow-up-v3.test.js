@@ -1,0 +1,113 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { fixture } = require('./helpers/assistant-snapshot-v3-fixture');
+const { fixture: v1 } = require('./helpers/assistant-snapshot-fixture');
+const { fixture: v2 } = require('./helpers/assistant-snapshot-v2-fixture');
+const { decodeSnapshot } = require('../modules/records/assistant-snapshot');
+const { validateFollowUpV3, projectFollowUpV3 } = require('../modules/records/assistant-follow-up-v3');
+const options = { now: '2026-11-29T16:00:00Z' };
+const input = fixture(), before = JSON.stringify(input), validated = validateFollowUpV3(input, options), view = projectFollowUpV3(input, options);
+assert.equal(JSON.stringify(input), before);
+assert.deepEqual(validated, input);
+assert.equal(view.source_kind, 'derived_assistant_follow_up_preview');
+assert.equal(view.rows.length, 1);
+assert.equal(view.rows[0].status, 'refusal_reported');
+assert.equal(view.rows[0].refusal.quote, input.touches[1].quote);
+assert.equal(view.rows[0].refusal.speaker_role, 'owner');
+assert.equal(view.rows[0].due_at, null);
+assert.equal(view.rows[0].contact_commands_allowed, false);
+assert.equal(view.rows[0].spread, null);
+assert.equal(view.rows[0].spread_reason, 'closing_costs_missing');
+assert.equal(view.unlinked_events.length, 1);
+assert.equal(view.unlinked_events[0].canonical_ref, null);
+assert.notEqual(validated, input);
+validated.properties[0].owner.display = 'Synthetic changed copy';
+assert.equal(JSON.stringify(input), before, 'The returned tree is independent of input');
+function bad(change, opts = options) { const data = fixture(); change(data); assert.throws(() => validateFollowUpV3(data, opts), /^Error: assistant_follow_up_v3_invalid$/); }
+bad(s => { s.version = 9; });
+bad(s => { s.schema = 'verified-property'; });
+bad(s => { s.exported_at = '2026-02-30T15:00:00Z'; });
+bad(s => { s.exported_at = '2026-11-29T16:05:00.001Z'; });
+bad(s => { s.generated_at = '2026-11-29T15:01:00Z'; });
+bad(s => { s.properties[0].source_refs[0].captured_at = '2026-11-29T15:01:00Z'; });
+bad(s => { s.touches[0].at = '2026-11-29T15:01:00Z'; });
+bad(s => { s.buyers[0].last_reply_at = '2026-11-29T15:01:00Z'; });
+bad(() => {}, { ...options, latest_exported_at: '2026-11-29T15:00:00.001Z' });
+bad(s => { s.deals[0].unexpected_field = true; });
+bad(s => { delete s.deals[0].people; });
+bad(s => { s.deals[0].numbers.ask = '100'; });
+bad(s => { s.properties[0].money.closing_costs = -1; });
+bad(s => { s.properties[0].money.asking = Infinity; });
+bad(s => { s.properties.push({ ...structuredClone(s.properties[0]), canonical_ref: 'P-0002' }); });
+bad(s => { s.properties[0].source_refs.push({ ...s.properties[0].source_refs[0], captured_at: '2026-11-28T04:00:00Z', kind: 'renamed-kind' }); });
+bad(s => { const p = structuredClone(s.properties[0]); p.source_refs = []; s.properties.push(p); });
+bad(s => { s.properties[0].source_refs[0].file = '../private.txt'; });
+bad(s => { delete s.touches[1].quote; });
+bad(s => { s.touches[1].quote = ''; });
+bad(s => { s.touches[1].speaker_role = 'us'; });
+bad(s => { s.touches[1].speaker_role = ' US '; });
+bad(s => { s.touches[1].direction = 'out'; });
+bad(s => { s.touches[0].kind = 'draft'; });
+bad(s => { s.touches[0].channel = 'automatic_sms'; });
+bad(s => { s.touches[0].source.line = 0; });
+bad(s => { s.touches.push({ ...s.touches[0], event_id: 'different-id' }); });
+bad(s => { s.touches.push({ ...s.touches[0], source: {file:'interactions.jsonl',line:999} }); });
+bad(s => { s.properties[0].contacts[0].status = 'confirmed'; });
+bad(s => { s.properties[0].contacts[0].dnc = false; });
+bad(s => { delete s.properties[0].owner.deceased; });
+bad(s => { delete s.properties[0].source_refs[0]; });
+bad(s => { s.touches.extra = 'synthetic'; });
+bad(s => { s.properties[0].owner.display = 'x'.repeat(1024 * 1024); });
+let callbacks = 0;
+const accessor = fixture(); Object.defineProperty(accessor.properties[0], 'label', { enumerable:true,get(){callbacks++;return 'synthetic';} });
+assert.throws(() => validateFollowUpV3(accessor, options), /^Error: assistant_follow_up_v3_invalid$/); assert.equal(callbacks, 0);
+const inherited = fixture(); Object.setPrototypeOf(inherited.properties[0], {source:'forged'});
+assert.throws(() => validateFollowUpV3(inherited, options), /assistant_follow_up_v3_invalid/);
+for (const coordinate of [undefined, null, -1, 100, '1', true, 1.5]) {
+  const data = fixture(); if (coordinate === undefined) delete data.properties[0].contacts[0].source_ref; else data.properties[0].contacts[0].source_ref = coordinate;
+  const contact = validateFollowUpV3(data, options).properties[0].contacts[0];
+  assert.equal(contact.value, null); assert.equal(contact.source_ref, null);
+}
+const dnc = fixture(); dnc.touches = []; dnc.properties[0].contacts[0].dnc = 'yes'; delete dnc.properties[0].contacts[0].source_ref;
+const blocked = projectFollowUpV3(dnc, options).rows[0]; assert.equal(blocked.status, 'do_not_contact'); assert.equal(blocked.contact_commands_allowed, false); assert.equal(blocked.due_at, null);
+function event(index, at, kind = 'touch', direction = 'out', ref = 'P-0001') {
+  return { event_id:'S-'+index, canonical_ref:ref, channel:'email', direction, at, kind, speaker_role:direction==='out'?'us':'owner', source:{file:'synthetic-interactions.jsonl',line:index} };
+}
+function schedule(events, now = options.now) {
+  const data = fixture(); data.exported_at = now; data.touches = events;
+  return projectFollowUpV3(data, {now});
+}
+const first = schedule([]).rows[0]; assert.equal(first.status, 'first_contact_not_logged'); assert.equal(first.due_at, options.now); assert.equal(first.outbound_step, 0);
+const one = event(1, '2026-11-28T15:00:00Z');
+assert.equal(schedule([one]).rows[0].due_at, '2026-11-29T15:00:00.000Z');
+assert.equal(schedule([one]).rows[0].status, 'follow_up_due');
+const two = event(2, '2026-11-29T15:00:00Z');
+assert.equal(schedule([two, one]).rows[0].due_at, '2026-12-02T15:00:00.000Z');
+assert.equal(schedule([two, one]).rows[0].status, 'upcoming');
+const three = event(3, '2026-12-02T15:00:00Z'), four = event(4, '2026-12-09T15:00:00Z'), five = event(5, '2026-12-16T15:00:00Z');
+assert.equal(schedule([one,two,three], '2026-12-02T16:00:00Z').rows[0].due_at, '2026-12-09T15:00:00.000Z');
+assert.equal(schedule([five,two,four,three,one], '2026-12-16T16:00:00Z').rows[0].due_at, '2026-12-23T15:00:00.000Z', 'Weekly never parks after four sends');
+const reply = event(6, '2026-11-29T15:30:00Z', 'reply', 'in');
+const owed = schedule([one,two,reply]).rows[0]; assert.equal(owed.status, 'reply_owed'); assert.equal(owed.due_at, reply.at); assert.equal(owed.outbound_step, 0);
+const resumed = schedule([reply,one,two,event(7,'2026-11-29T15:40:00Z')]).rows[0]; assert.equal(resumed.outbound_step, 1); assert.equal(resumed.due_at, '2026-11-30T15:40:00.000Z');
+const tied = schedule([event(10,reply.at),reply,one]).rows[0]; assert.equal(tied.status, 'reply_owed', 'Equal-time ordering never invents an answer after the reply');
+const orphan = event(11, '2026-11-29T15:00:00Z', 'touch', 'out', 'unknown-ref');
+const orphans = schedule([orphan]); assert.equal(orphans.unlinked_events.length, 1); assert.equal(orphans.rows[0].outbound_step, 0);
+const future = fixture(); future.exported_at = '2026-11-29T16:05:00Z'; future.touches = [event(12,'2026-11-29T16:04:00Z')];
+assert.equal(projectFollowUpV3(future, options).rows[0].outbound_step, 0, 'Allowed clock tolerance does not make a future touch already happen');
+const misleading = fixture(); misleading.touches=[]; misleading.properties[0].deadline = {kind:'sale_date',value:'10/06/2026',source_ref:0,evidence:'unlabeled numeric date',resolver_state:'single_valid'};
+misleading.properties[0].money = {asking:100,our_last_offer:50,buyer_number:200,closing_costs:0};
+const cautious = projectFollowUpV3(misleading, options).rows[0]; assert.equal(cautious.status,'first_contact_not_logged'); assert.equal(cautious.deadline_requires_resolver,true); assert.equal(cautious.spread,null); assert.equal(cautious.contact_commands_allowed,false);
+const independent = fixture(); independent.properties.push({...structuredClone(independent.properties[0]),canonical_ref:'P-0002',source_refs:[]});assert.equal(projectFollowUpV3(independent,options).rows.length,2,'Same names never merge properties');
+for(const legacy of [v1(),v2()]) assert.equal(decodeSnapshot(Buffer.from(JSON.stringify(legacy)),options).snapshot.version,legacy.version);
+assert.throws(()=>decodeSnapshot(Buffer.from(JSON.stringify(input)),options),/assistant_snapshot_/, 'Production v3 transport remains disabled until reviewed integration');
+const originals = [];
+function forbid(object, key) { originals.push([object,key,object[key]]); object[key]=()=>{throw Error('side effect forbidden');}; }
+try {
+  forbid(Date,'now'); forbid(global,'fetch');
+  for(const key of ['readFileSync','writeFileSync','appendFileSync','mkdirSync'])forbid(require('node:fs'),key);
+  for(const mod of ['node:http','node:https'])for(const key of ['request','get'])forbid(require(mod),key);
+  assert.deepEqual(projectFollowUpV3(input,options),view);
+} finally { for(const [object,key,value] of originals.reverse())object[key]=value; }
+assert.equal(JSON.stringify(input),before);
+console.log('assistant-follow-up-v3: synthetic exact legacy contract, source/identity/contact/refusal/time negatives, deterministic 24h/72h/weekly/reply-reset cadence, unlinked retention and side-effect spies passed; no v3 route/UI enabled');

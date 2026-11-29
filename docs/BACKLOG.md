@@ -2,6 +2,18 @@
 
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
+569b IN PROGRESS: genuinely new #572 architect answer7260400440
+(2026-11-29T18:20:11Z) unblocks synthetic additive v3 work. First pure validator
+and deterministic cadence projection retain exact inherited v2 shape, reject
+duplicate property/source events and invalid refusal/time data, withhold source-
+less contacts and retain unlinked events. 24h/72h/7-day/weekly ladder uses only
+logged outbound touches and resets after an inbound reply/new outbound touch.
+Pure negative/spies and old v1/v2/review/agent-schedule tests PASS; full gates pending.
+This is a building block: no endpoint, upload version, UI, writer, canonical record,
+deadline authority, net-spread calculation or contact command is activated.
+Next: reviewed v3 reader/validator transport integration, provenance/date/contact-
+safe projection and UI using synthetic fixtures only. Full569 NOT DONE.
+
 New architect/owner [#569](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/569)
 supersedes D068 order: B28h was already released, so no new B28-B35 slice starts.
 Do569 before every other item; then presentation570 in its ordered PRs. Full B28
@@ -33,10 +45,10 @@ provider/business action or manual Railway. This is not full569 completion.
 Full569 remains open: typed owner lead/interaction/deadline/identity source
 contract, safe preview/import, deduplication with explicit identity, refusal and
 Past due lanes, 24h/72h/7-day/weekly cadence and operator-only channel mix.
-Dependent ingestion/lifecycle slice awaits a bounded contract and synthetic
-fixtures in [#572](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/572).
-Own question is NOT an architect answer; no speculative format adapter or property
-binding. 570 remains downstream; no reference content/private exports read.
+Dependent ingestion/lifecycle contract is now approved by genuinely new architect
+answer7260400440 in [#572](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/572).
+Own question is NOT the answer. Work only against that synthetic additive v3
+contract, no private exports or speculative raw-format adapters. 570 downstream.
 This docs-only release record reuses local proof and requires its own hosted gate.
 
 ## Latest Run Summary (2026-11-29 UTC, B28h JV Inputs Released)

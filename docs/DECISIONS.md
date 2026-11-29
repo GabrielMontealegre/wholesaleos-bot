@@ -1,5 +1,42 @@
 # Decisions
 
+ASSUMED / ARCHITECT-APPROVED 2026-11-29 UTC: #572 answer7260400440
+(2026-11-29T18:20:11Z) supplies additive v3 synthetic contract and cadence.
+Its heading's D069-candidate name does not replace existing D069 hosted lock-off.
+Codex reads no real exports; Claude owns the sanitizing exporter. Under AGENTS2,
+569b first ships pure validator/cadence building blocks, not endpoint/UI enablement.
+V3 retains all v2 top-level sections plus exported_at/properties/touches; inherited
+fields are checked by the exact existing v2 decoder on a nonpersisted internal
+copy. Production upload stays v1/v2; no accepted-version or signed-admin change.
+No new module consumer, backend/DTO, writer, saved record, provider or UI change.
+
+Trace: future assistant-side v3 object -> validateFollowUpV3 (exact v2 shape plus
+typed properties/touches) -> projectFollowUpV3 -> future reviewed reader/UI.
+Current consumers are synthetic tests only. Existing snapshot upload/latest,
+assistant-model/sheet and agent follow-up-schedule remain untouched. Duplicate
+canonical refs and overlapping exact source file/row coordinates reject; equal
+names/paths alone never bind to saved records. Unlinked events remain separate.
+Contact source index missing/invalid/out-of-range withholds its value; DNC still
+suppresses contact. All projected channel commands remain OFF pending integration
+with contact/readiness/date authority. Typed refusals preserve quote/speaker/time,
+are sticky and reported-only, never a canonical closure or no-contact write.
+
+Clock is injected; v3 times reject after exported_at or now+5min. Previously
+exported receipts can be rejected against an injected latest_exported_at from
+the future same-operator reader; no invented age cutoff. Allowed future events
+do not affect the ladder before now. Source event IDs AND exact file/line
+coordinates are unique. Equal-time inbound replies conservatively win over an
+outbound touch. Last logged outbound touch anchors 24h/72h/7days/weekly after
+steps1/2/3+; an inbound reply stops/reset counts, a later outbound restarts at1.
+No import time, legacy draft, note or unrelated event becomes a touch.
+
+Deadline resolver_state remains an exporter claim, not raw date authority; this
+building block never moves a row to Past due. Existing resolver/state-timezone
+integration follows before that lane activates. Closing costs alone plus an
+offer do not prove contract basis, so no net spread is computed, even when costs
+are present. Missing costs carry an explicit reason. Full569 and v3 reader/UI,
+date qualification, reachability and channel controls remain incomplete.
+
 VERIFIED 2026-11-29 UTC: first569a571 RELEASED c845090b4b26b2a7ae3fba6810aa8a2fba800f5a.
 Reviewed head261a01bd04713862d1c2ef8b8dc87d4dbae917a6 firsthosted46289027972
 PASS360/0/0, auto8148859521 SUCCESS, public health200/exact dashboard/app/
