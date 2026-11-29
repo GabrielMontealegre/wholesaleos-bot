@@ -346,3 +346,13 @@ h3 { font-size: var(--ws-type-base); line-height: 1.4; }
   .ws-nav { gap: var(--ws-space-1); }
   .ws-nav-group { gap: 0; }
 }
+.ws-follow-up-review [data-follow-up-row] { min-width: 0; overflow-wrap: anywhere; }
+.ws-follow-up-review h4 { margin: 0; font-size: 18px; }
+.ws-follow-up-review p, .ws-follow-up-review blockquote { font-size: 16px; line-height: 1.5; }
+.ws-follow-up-review blockquote { margin: 8px 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--ws-line); white-space: pre-wrap; }
+.ws-follow-up-money { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ws-follow-up-money > div { min-width: 0; }
+.ws-follow-up-money dt { font-size: 14px; }
+.ws-follow-up-money dd { margin: 4px 0 0; font-size: 16px; }
+.ws-follow-up-review .ws-assistant-source { display: block; margin-block: 8px; }
+@media (max-width: 480px) { .ws-follow-up-money { grid-template-columns: 1fr; } }
