@@ -12,23 +12,48 @@
   function empty(){return '<p class="ws-muted">None in this assistant file.</p>';}
   function buyerRow(b,compact){return '<li>'+person(b.name,'Buyer'+(b.company?' · '+b.company:''))+'<p>'+c.escape(b.areas.join(', ')||'Area not reported')+'</p>'+c.badge('Approval reported: '+(b.reported_approval||'Unknown'),'neutral')+' '+c.badge('Proof of funds reported: '+(b.reported_pof===true?'Yes':b.reported_pof===false?'No':'Unknown'),'neutral')+'<p>Reply reported: '+c.escape(stamp(b.last_reply_at))+'</p>'+(compact?'':'<p>'+c.escape(b.buy_box||'Buying criteria not reported')+'</p><p>Last contact: '+c.escape(stamp(b.last_contact))+'</p><p>Phone: '+c.escape(b.phone||'Not reported')+'</p><p>Email: '+c.escape(b.email||'Not reported')+'</p>')+source(b.provenance)+'</li>';}
   async function digest(bytes){var hash=await root.crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(hash)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
+  function createHandoff(options){
+    var pending=null,busy=false,controller=null,disposed=false,generation=0;
+    function same(a,b){return a&&b&&['receipt_id','row_key','record_ref','number','scope'].every(function(k){return a[k]===b[k];});}
+    function notify(text){options.message(text);options.changed();}
+    async function run(target,channel){
+      if(disposed||busy||!['call','text'].includes(channel))return;if(!same(target,options.current(target?.row_key))){pending=null;notify('The record changed. Refresh before trying again.');return;}
+      if(pending&&(!same(pending.target,target)||pending.input.channel!==channel)){notify('Not confirmed - check the timeline before trying again.');return;}
+      if(!pending)pending={target:Object.assign({},target),input:{confirm:true,channel:channel,number:target.number,request_id:root.crypto.randomUUID(),receipt_id:target.receipt_id,row_key:target.row_key,record_ref:target.record_ref}};
+      var attempt=pending,epoch=++generation;busy=true;controller=new AbortController();var attemptController=controller,timer=setTimeout(function(){attemptController.abort();},10000);notify('Confirming the local app request...');
+      try{
+        var response=await (options.fetch||root.fetch)('/api/assistant/v3/contact-handoff',{method:'POST',credentials:'include',cache:'no-store',retry:false,signal:controller.signal,headers:{'Content-Type':'application/json','X-WOS-Contact-Handoff':'1'},body:JSON.stringify(attempt.input)}),data=await response.json();
+        if(disposed||epoch!==generation)return;
+        if(!response.ok){pending=null;busy=false;if(response.status===401||response.status===403){options.unauthorized();return;}await options.refresh();if(disposed||epoch!==generation)return;notify(response.status===409?'The record changed. Review it before trying again.':response.status===429?'Too many requests. Nothing opened.':'The request could not be confirmed. Nothing opened.');return;}
+        if(data.ok!==true||typeof data.duplicate!=='boolean'||typeof data.activity_id!=='string'||!/^LOG-[1-9]\d*$/.test(data.activity_id))throw Error();
+        pending=null;busy=false;
+        if(!same(attempt.target,options.current(attempt.target.row_key))){notify('The view changed. Nothing opened.');return;}
+        try{options.open((attempt.input.channel==='call'?'tel:':'sms:')+attempt.input.number);notify('Local app requested. No contact outcome recorded.');}catch(_){notify('Request recorded. The local app could not be opened.');}
+      }catch(_){if(!disposed&&epoch===generation){busy=false;notify('Not confirmed - check the timeline before trying again.');}}
+      finally{clearTimeout(timer);if(epoch===generation){controller=null;busy=false;if(!disposed)options.changed();}}
+    }
+    return {run:run,retry:function(){if(pending)return run(pending.target,pending.input.channel);},busy:function(){return busy;},pending:function(){return !!pending;},destroy:function(){disposed=true;++generation;controller?.abort();controller=null;pending=null;busy=false;}};
+  }
   function create(options){
     var host=options.host,active=true,ticket=0,view=null,selected=null,busy=false,uncertain=false,message='',canImport=false,canImportV3=false,loaded=false;
     var checks=new Set(),markVersions=new Map(),drawer=null,buyerDrawer=null,query='',reading=false,controllers=new Set(),viewerScope=null;
     var answerRows=new Map(),notes=new Map(),answerReady=false,answerBusy=false,answerUnknown=false,answerMessage='',deskTab='desk';
+    function currentHandoff(key){if(!active||reading||busy||answerBusy||!host.isConnected||!view?.follow_up_v3)return null;var rows=view.follow_up_v3.rows.filter(function(row){return row.canonical_ref===key;});if(rows.length!==1||!rows[0].local_handoff)return null;return {receipt_id:view.receipt_id,row_key:key,record_ref:rows[0].property.record_binding.record_ref,number:rows[0].local_handoff.number,scope:viewerScope};}
+    var handoff=createHandoff({current:currentHandoff,message:status,changed:draw,refresh:refresh,unauthorized:function(){view=null;viewerScope=null;canImport=false;draw();options.onUnauthorized();},open:options.openLocalHandoff||function(href){root.location.assign(href);}});
     rejection.version_invalid='This file uses a different version. Ask for a supported assistant file.';
     rejection.schema_invalid='Choose an assistant snapshot file.';
     rejection.request_conflict='The file or import request is stale. Refresh before importing again.';
     async function request(init,path){var controller=new AbortController();controllers.add(controller);var timer=setTimeout(function(){controller.abort();},30000);try{var response=await root.fetch(path||'/api/dashboard/assistant-snapshots',Object.assign({credentials:'include',cache:'no-store'},init||{},{signal:controller.signal}));return {response:response,data:await response.json()};}finally{clearTimeout(timer);controllers.delete(controller);}}
     function alive(t){return active&&t===ticket&&host.isConnected;}
     function status(text){message=text;var e=host.querySelector('[data-assistant-status]');if(e)e.textContent=text;}
-    function actionsDisabled(){var b=host.querySelector('[data-assistant-import]'),input=host.querySelector('input[type=file]'),choose=host.querySelector('#assistant-choose');if(b){b.disabled=!canImport||!selected||busy||uncertain||answerBusy;b.hidden=!selected;}if(input)input.disabled=!canImport||busy||uncertain||answerBusy;if(choose)choose.disabled=!canImport||busy||uncertain||answerBusy;var refreshButton=host.querySelector('#assistant-refresh');if(refreshButton)refreshButton.disabled=busy||answerBusy;}
+    function actionsDisabled(){var working=busy||answerBusy||handoff.busy(),b=host.querySelector('[data-assistant-import]'),input=host.querySelector('input[type=file]'),choose=host.querySelector('#assistant-choose');if(b){b.disabled=!canImport||!selected||working||uncertain;b.hidden=!selected;}if(input)input.disabled=!canImport||working||uncertain;if(choose)choose.disabled=!canImport||working||uncertain;var refreshButton=host.querySelector('#assistant-refresh');if(refreshButton)refreshButton.disabled=working;host.querySelectorAll('[data-owner-handoff]').forEach(function(b){b.disabled=working||handoff.pending();});var retry=host.querySelector('#assistant-handoff-retry');if(retry)retry.disabled=working;}
     function draw(){
       if(!active||!host.isConnected)return;
       if(drawer){drawer.close();drawer=null;}
       if(buyerDrawer){buyerDrawer.close();buyerDrawer=null;}
       host.innerHTML='<section class="ws-assistant" aria-label="Assistant sheet"><header class="ws-assistant-header"><div><h2>'+(view&&view.follow_up_v3?'Deal Desk':view&&view.decision_desk?'Decision Desk':'Your assistant sheet')+'</h2>'+(view?'<p>Updated '+c.escape(stamp(view.generated_at))+' by the assistant</p>':'')+'</div><div class="ws-assistant-tools">'+c.button({label:'Open recorded work',icon:'list-checks',iconOnly:true,id:'assistant-recorded-open'})+c.button({label:'Refresh assistant sheet',icon:'refresh-cw',iconOnly:true,id:'assistant-refresh'})+'</div></header>'+
         '<form class="ws-assistant-import"><input id="assistant-file" type="file" hidden accept=".json,application/json" aria-label="Assistant JSON file" aria-describedby="assistant-status">'+c.button({label:view?'Import a file instead':'Choose assistant file',icon:'folder',id:'assistant-choose'})+c.button({label:"Import today's assistant file",icon:'arrow-up-right',tone:'green',id:'assistant-import',disabled:true})+'</form><p id="assistant-status" data-assistant-status role="status">'+c.escape(message)+'</p>'+
+        (handoff.pending()?c.button({label:'Try again',icon:'refresh-cw',id:'assistant-handoff-retry'}):'')+
         (reading?c.skeleton('Loading assistant sheet'):view?sheet():loaded?'<p class="ws-muted">No assistant file has been imported. Choose today\'s file to see your next moves.</p>':'')+'</section>'+c.drawer('assistant-detail','Assistant-reported deal')+c.drawer('assistant-buyers','Reported buyers');
       drawer=c.bindDialog(host.querySelector('#assistant-detail'));
       buyerDrawer=c.bindDialog(host.querySelector('#assistant-buyers'));
@@ -45,6 +70,12 @@
       host.querySelector('#assistant-recorded-open').addEventListener('click',function(){if(typeof options.onRecordedWork==='function')options.onRecordedWork();});
       host.querySelectorAll('[data-assistant-deal]').forEach(function(b){b.addEventListener('click',function(){detail(b.dataset.assistantDeal);});});
       var reviewReceipt=view&&view.receipt_id;
+      var retry=host.querySelector('#assistant-handoff-retry');if(retry)retry.addEventListener('click',handoff.retry);
+      host.querySelectorAll('[data-owner-handoff]').forEach(function(button){var key=button.dataset.ownerHandoff,channel=button.dataset.channel;button.addEventListener('click',function(){
+        var target=currentHandoff(key);if(!target||view.receipt_id!==reviewReceipt||!host.contains(button)||button.dataset.ownerHandoff!==key||button.dataset.channel!==channel||handoff.busy()||handoff.pending()||!['call','text'].includes(channel))return;
+        var body=host.querySelector('#assistant-detail [data-dialog-body]');body.innerHTML='<h3>'+c.escape(channel==='call'?'Open in Phone':'Open in Messages')+'</h3><p>'+c.escape(target.number)+'</p><p>Your phone app opens; nothing is sent by WholesaleOS.</p>'+c.button({label:'Cancel',icon:'x',id:'handoff-cancel'})+c.button({label:'Confirm',icon:'check',id:'handoff-confirm'});
+        body.querySelector('#handoff-cancel').addEventListener('click',drawer.close);body.querySelector('#handoff-confirm').addEventListener('click',function(){if(!host.contains(button)||!currentHandoff(key)||view.receipt_id!==reviewReceipt)return;drawer.close();handoff.run(target,channel);});drawer.open();
+      });});
       host.querySelectorAll('[data-follow-up-review]').forEach(function(button){var reviewId=button.dataset.followUpReview;button.addEventListener('click',function(){
         if(!active||reading||busy||!host.isConnected||!host.contains(button)||!view||view.receipt_id!==reviewReceipt||button.dataset.followUpReview!==reviewId)return;
         var rows=view.follow_up_review.filter(function(row){return row.deal.id===reviewId;});
@@ -93,6 +124,8 @@
         var money=[['asking','Asking'],['our_last_offer','Our last offer'],['buyer_number','Buyer number'],['closing_costs','Closing costs']].map(function(pair){return '<div><dt>'+pair[1]+' (reported)</dt><dd>'+c.escape(dollars(p.money[pair[0]]))+sourceChip()+'</dd></div>';}).join('');
         return '<li data-owner-row><h4>'+c.escape(p.label)+'</h4><p>'+c.escape(p.market||'Market not reported')+'</p><p>'+c.escape(p.owner.display||'Owner not reported')+' (reported owner)</p>'+c.badge(status,['refusal_reported','do_not_contact'].includes(row.status)?'red':'neutral')+
           '<button class="ws-button" type="button" data-owner-review="'+c.escape(row.canonical_ref)+'">'+c.icon('list-checks')+'<span>Review reported sources</span></button>'+
+          (row.contact_readiness?.record&&['lead','deal'].includes(row.contact_readiness.record.kind)?'<a class="ws-button" href="'+c.escape(root.WOSWorkspaceNavigation.recordHref(row.contact_readiness.record.record_ref))+'">'+c.icon('arrow-up-right')+'<span>'+(row.contact_readiness.record.kind==='lead'?'Open lead':'Open record')+'</span></a>':'')+
+          (row.local_handoff?'<div class="ws-assistant-text-actions">'+['call','text'].map(function(channel){return '<button type="button" class="ws-button" data-owner-handoff="'+c.escape(row.canonical_ref)+'" data-channel="'+channel+'">'+c.icon(channel==='call'?'arrow-up-right':'message-circle')+'<span>'+(channel==='call'?'Open in Phone':'Open in Messages')+'</span></button>';}).join('')+'</div>':'')+
           (p.owner.deceased?'<p>Owner reported deceased - find the heirs.</p>':'')+
           '<p>Next: '+c.escape(step(row))+'</p><p>Contact readiness: '+c.escape(readinessLabel(row))+'</p>'+
           (row.contact_readiness?.best_route?'<p>Current sourced route: '+c.escape(row.contact_readiness.best_route.value)+'</p><small>'+c.escape(row.contact_readiness.best_route.source_url)+' · '+c.escape(row.contact_readiness.best_route.captured_at?ownerTime(row.contact_readiness.best_route.captured_at):'Capture time not reported')+'</small>':'')+
@@ -166,7 +199,7 @@
     }
     async function mark(box){var t=ticket,row=view&&view.texts[Number(box.dataset.assistantCheck)],checked=box.checked;if(!row)return;var version=(markVersions.get(row.device_key)||0)+1;markVersions.set(row.device_key,version);function owned(){return alive(t)&&markVersions.get(row.device_key)===version;}try{var key=await storageKey(row);if(!owned())return;if(checked)root.localStorage.setItem(key,'1');else root.localStorage.removeItem(key);if(checked)checks.add(row.device_key);else checks.delete(row.device_key);}catch(_){if(owned()){box.checked=checks.has(row.device_key);status('This device could not save the check. No message was sent.');}}}
     async function refresh(expected){
-      if(!active||busy&&!expected||answerBusy)return;var previousSource=view&&view.receipt_id,t=++ticket;reading=true;view=null;answerRows.clear();answerReady=false;answerUnknown=false;answerMessage='';checks.clear();markVersions.clear();selected=null;draw();
+      if(!active||busy&&!expected||answerBusy||handoff.busy())return;var previousSource=view&&view.receipt_id,t=++ticket;reading=true;view=null;answerRows.clear();answerReady=false;answerUnknown=false;answerMessage='';checks.clear();markVersions.clear();selected=null;draw();
       try{
         var result=await request(),response=result.response;
         if(!alive(t))return;if(response.status===401||response.status===403){options.onUnauthorized();return;}if(!response.ok)throw Error();
@@ -181,7 +214,7 @@
       }catch(_){if(!alive(t))return;reading=false;canImport=false;loaded=false;view=null;message=expected?'The import may be saved, but the sheet could not be verified. Refresh before importing again.':'Assistant data is unavailable. Refresh to try again.';draw();if(typeof options.onReady==='function')options.onReady();}
     }
     async function upload(){
-      if(!active||busy||answerBusy||uncertain||!selected||!canImport)return;
+      if(!active||busy||answerBusy||handoff.busy()||handoff.pending()||uncertain||!selected||!canImport)return;
       var file=selected,t=++ticket;busy=true;actionsDisabled();status('Importing assistant file...');
       try{
         if(!file.size||file.size>1048576){status('Choose an assistant JSON file smaller than 1 MB.');return;}
@@ -199,7 +232,7 @@
       finally{if(active){busy=false;actionsDisabled();}}
     }
     draw();
-    return {refresh:refresh,destroy:function(){active=false;++ticket;controllers.forEach(function(controller){controller.abort();});controllers.clear();view=null;viewerScope=null;selected=null;checks.clear();markVersions.clear();answerRows.clear();notes.clear();if(drawer)drawer.close();if(buyerDrawer)buyerDrawer.close();host.replaceChildren();}};
+    return {refresh:refresh,destroy:function(){active=false;++ticket;handoff.destroy();controllers.forEach(function(controller){controller.abort();});controllers.clear();view=null;viewerScope=null;selected=null;checks.clear();markVersions.clear();answerRows.clear();notes.clear();if(drawer)drawer.close();if(buyerDrawer)buyerDrawer.close();host.replaceChildren();}};
   }
-  root.WOSAssistantSheet={create:create};
+  root.WOSAssistantSheet={create:create,createHandoff:createHandoff};
 })(window);

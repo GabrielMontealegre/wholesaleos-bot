@@ -170,6 +170,8 @@ function getDallasCompIntelligenceAgent() {
 
 const enrichQ = require('./enrichment-queue'); // Phase 3A
 // Authorize private file traffic before generic parsers can inspect or echo it.
+require('./modules/records/assistant-contact-handoff').registerContactHandoff(app, { db, requireAdmin:requireSignedContactAdmin,
+  limiter: (req, res, next) => apiLimiter(req, res, next) });
 require('./modules/records/assistant-decision-answer-routes').registerDecisionAnswerRoutes(app, { db, requireAdmin,
   limiter: (req, res, next) => apiLimiter(req, res, next) });
 app.use('/api/dashboard/assistant-snapshots', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); },
