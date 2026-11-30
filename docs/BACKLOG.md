@@ -2,17 +2,31 @@
 
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
-569e IN PROGRESS (2026-11-30 UTC), approved #580 answer7287660900:
-optional exact saved-record reference/time, read-time canonical readiness and
+569e [#582](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/582)
+RELEASED26d184ecc2744e7d4401d5722af42a685f8e2876 (2026-11-30 UTC),
+approved #580 answer7287660900. Exacthead6c56c7dae37bf730675a9be596209eb0ba3d0e7a
+first hosted46488300441 PASS369/0/0; auto8175599097 SUCCESS; publichealth200 and
+exact dashboard/app/sheet9/reader3 PASS. Local precheck89869 FAILED368/1/0 total369,
+source-contact-ui.test.js locator.waitFor30000ms .lc-source-card .lc-brief at
+scripts/verify-source-contact-ui.js:53, cause unverified; no retry/test edit.
+Local began before final null-invalidation guard; final focused tests PASS.
+D067a exact-head hosted gate authoritative; no waiver or environment attribution.
+
+Delivered optional exact saved-record reference/time, read-time canonical readiness and
 plain-English read-only states/source review. Missing/hidden binding reported
 only, missing/ambiguous refs unlinked, future binding refused. No inferred join.
 Snapshot refusal/DNC only restrict; DNC removes routes, phone absence is not an
 owner-readiness ban (D-018). Existing call/text permissions unchanged; all v3
 commands remain OFF. New pure/actual-route/reader/privacy/stale/negative and
 1366/400/412 UI tests PASS; three synthetic captures inspected. Existing focused
-phone brief/v3/deadline tests PASS. Full/hosted gates pending at preparation.
+phone brief/v3/deadline tests PASS. Existing assertions unchanged.
 No production private read, real import/provider/business write. Full569 remains
 open: command activation/contract basis still separate;570/B28-B35 downstream.
+569f BLOCKED on separately reviewed operator-only command contract
+[#583](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/583), as #580
+requires. All commands OFF; no speculative writer/href/sender. Codex question is
+not an architect answer. No private production read/login/UI or manual Railway.
+This docs-only release record reuses local evidence and needs its own hosted gate.
 
 569d [#579](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/579)
 RELEASED7e0b8ccfe38918f7eb4d740329dea219152561c8 (2026-11-30 UTC).

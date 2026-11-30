@@ -1,5 +1,20 @@
 # Decisions
 
+VERIFIED 2026-11-30 UTC:569e582 RELEASED26d184ecc2744e7d4401d5722af42a685f8e2876,
+head6c56c7dae37bf730675a9be596209eb0ba3d0e7a first hosted46488300441 PASS369/0/0;
+watch25043 TERMINALSUCCESS. Auto8175599097 SUCCESS/wait79339 TERMINALSUCCESS;
+publichealth200/exact dashboard/app/sheet9/reader3 PASS, auth_controls_checked=false.
+Local89869 TERMINALFAILED368/1/0 total369, source-contact-ui.test.js wait30000ms
+for .lc-source-card .lc-brief at scripts/verify-source-contact-ui.js:53; cause
+not established. No unchanged retry, assertion/environment change or cause claim.
+Precheck began before final null-invalidation guard; final focused tests PASS.
+D067a exact-head hosted gate authoritative; currentbase/CLEAN/MERGEABLE/allSUCCESS
+verified before merge. No private production read/login/UI, real import/provider/
+business action or manual Railway. All v3 commands OFF; spread remains null.
+Full569 NOT DONE: #583 requests separately reviewed569f command activation per
+#580. Own request is not approval; contract basis remains separate,570 downstream.
+This docs-only record reuses retained local evidence and requires its own hosted gate.
+
 ASSUMED / APPROVED 2026-11-30 UTC: new #580 architect answer7287660900
 (18:18:45Z) authorizes569e optional exact record_binding and read-only readiness.
 Trace: signed v3 JSON -> strict binding shape/date -> immutable receipt ->
