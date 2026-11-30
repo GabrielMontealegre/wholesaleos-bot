@@ -2,7 +2,26 @@
 
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
-569c IN PROGRESS (2026-11-30 UTC): approved #572 synthetic v3 signed-admin
+569c [#576](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/576)
+RELEASED7a4618f0924df5b02dfe4ee775d72f70b5495872 (2026-11-30 UTC).
+Correctedheadb788ff9f1c8c8fb22c34c6cb864831129b8e6520 first hosted46356104201
+PASS365/0/0, local18610 PASS365/0/0. Automatic8157727543 SUCCESS; publichealth200
+and exact dashboard/app/sheet7/style19/reader1 static checks PASS. No private
+production reads/login/UI or manual Railway. No old-head rerun or waiver.
+Original99b3e8a local85218 and hosted46353421922 FAILED355/10/0 retained below.
+The new reader's omitted production inventory entry was corrected without
+changing the inventory guard or any existing assertion; no blanket cause claim.
+This docs-only record reuses local proof; own exact-head hosted gate required.
+
+569d Past due qualification BLOCKED on bounded additive raw source/state
+contract amendment [#577](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/577).
+Exact v3 deadline fields lack typed state/registered source or unique canonical
+binding; market text and resolver_state are not authority. Recommend optional
+typed evidence with existing resolver/state-timezone rules, unknown fallback,
+no address/path/ID joining, no writer/send/real-data scope. Full569 remains open;
+570 and B28-B35 stay downstream. Contact readiness/contract basis gaps remain.
+
+Approved #572 synthetic v3 signed-admin
 browser upload, append-only receipt reader and read-only owner review UI.
 Upload-key transport stays v1/v2; D069 lock-off remains unchanged. Current v3
 receipts are withheld from fallback sessions; auth is rechecked after body read,

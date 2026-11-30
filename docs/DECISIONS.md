@@ -1,5 +1,27 @@
 # Decisions
 
+VERIFIED 2026-11-30 UTC: 569c576 RELEASED7a4618f0924df5b02dfe4ee775d72f70b5495872.
+Correctedheadb788ff9f1c8c8fb22c34c6cb864831129b8e6520 hosted46356104201
+PASS365/0/0/watch3054TERMINALSUCCESS and local18610PASS365/0/0TERMINALSUCCESS.
+Exactbasec70a77c CLEAN/MERGEABLE/allSUCCESS verified before own merge.
+Automatic8157727543SUCCESS/wait37451TERMINALSUCCESS; publichealth200 and exact
+dashboard/app/sheet7/style19/reader1PASS. Auth controls not probed; no private
+production data/login/UI/capture, real import/provider/business action or manual
+Railway. Original99b3e8a hosted/local355/10/0 retained; no unchanged rerun/waiver.
+The reviewed public reader inventory entry was added; no test or guard weakened.
+Six synthetic UI captures retained; full569 NOT DONE. Date/contact/contract
+authority, channel activation and downstream570 remain pending. Docs-only record
+reuses completed local proof and requires its own exact-head hosted gate.
+
+569d deadline qualification BLOCKED pending needs-architect577: v3 exact
+deadline/source shapes lack typed state, registered source context or explicit
+unique existing-record binding. No inference from market/resolver_state/opaque
+property ref. Request one bounded optional-evidence contract amendment reusing
+the existing raw resolver/state-timezone authority. #503's older optional deal
+board binding does not amend this exact v3 property contract. Own577 question
+is not an architect answer; no new runtime under this question. Other contact/
+contract authority gaps remain, full569 open and570/B28-B35 downstream.
+
 569c gate correction (2026-11-30 UTC): original99b3e8a hosted46353421922
 and local85218 both TERMINAL FAILED355/10/0 total365. No retry of that head.
 Static review found the new public reader missing from the exact production
