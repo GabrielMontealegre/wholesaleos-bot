@@ -2,6 +2,18 @@
 
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
+569f IN PROGRESS (2026-11-30 UTC), new #583 approved answer7293679608:
+lead-only operator Phone/Messages handoff, explicit confirmation/current receipt/
+row/binding/admin/canonical number/restriction checks; shared tap recording core
+appends only local_contact_requested with assistant provenance, never sent/outcome.
+10s/retry:false/uncertainty same-UUID explicit retry; no href on errors/stale view.
+Read-only Open lead navigation uses current bound record; no deal channel command.
+General D018 readiness unchanged, unsupported channels/money stay OFF. New route/
+client and unchanged tap/readiness tests PASS. New actual-route1366/400/412 UI
+PASS; three synthetic captures inspected. Existing readiness UI PASS. Full/hosted pending.
+No production data/import/provider/business execution/manual Railway. Full569 NOT
+DONE: contract basis remains separate; spread null;570/B28-B35 downstream.
+
 569e [#582](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/582)
 RELEASED26d184ecc2744e7d4401d5722af42a685f8e2876 (2026-11-30 UTC),
 approved #580 answer7287660900. Exacthead6c56c7dae37bf730675a9be596209eb0ba3d0e7a
@@ -22,7 +34,7 @@ commands remain OFF. New pure/actual-route/reader/privacy/stale/negative and
 phone brief/v3/deadline tests PASS. Existing assertions unchanged.
 No production private read, real import/provider/business write. Full569 remains
 open: command activation/contract basis still separate;570/B28-B35 downstream.
-569f BLOCKED on separately reviewed operator-only command contract
+Historical569f BLOCKED on separately reviewed operator-only command contract
 [#583](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/583), as #580
 requires. All commands OFF; no speculative writer/href/sender. Codex question is
 not an architect answer. No private production read/login/UI or manual Railway.

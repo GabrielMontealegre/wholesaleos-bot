@@ -1,5 +1,54 @@
 # Decisions
 
+ASSUMED / APPROVED 2026-11-30 UTC: #583 architect answer7293679608
+(created/updated22:18:56Z, metadata1/open/updated22:18:58Z) authorizes569f
+lead-only operator Phone/Messages handoff, no send/outcome/money behavior.
+Trace: signed snapshot JSON -> immutable actor receipt -> current v3 row_key
+(existing canonical_ref within that receipt) -> exact record-activity binding ->
+recomputed canonical readiness + snapshot restriction -> conservative current
+call_allowed AND text_allowed + same phone -> local_handoff DTO -> strict reader
+-> confirmation -> POST /api/assistant/v3/contact-handoff -> same current receipt/
+row/binding/number/unique admin checks -> shared recordLeadContactTap -> append-only
+local_contact_requested plus assistant_receipt_id/assistant_row_key provenance.
+Existing lead tap route uses the extracted core, same schemas/responses; source
+tap remains unchanged. No canonical lead, snapshot, outcome or sent-field writer.
+
+AGENTS3: row_key means existing receipt-scoped canonical_ref, never a property
+join. Retain previous contact_commands_allowed:false (broad channels OFF); the
+separate nullable local_handoff descriptor permits only the two approved device
+requests. It is not phone-based general readiness. A possible/unconfirmed status
+on the matching canonical route additionally withholds this new handoff, without
+changing legacy call/text authority. No phone -> readiness unchanged/no commands.
+Existing read-only navigation uses navigation.recordHref and current bound ref;
+deals may navigate but never issue this lead-only command. No inferred identity.
+
+New POST authenticates before JSON parsing, signed-admin only, no-store, same
+origin/header, strict keys/no query/4kb JSON, code-only errors. Recompute current
+actor receipt and authority synchronously before the sole append-only write.
+Replay requires same actor/lead/channel/number AND assistant receipt/row; conflicts
+never create another activity. Existing legacy tap replay behavior stays intact.
+Client confirmation/X/Escape/cancel does not write until Confirm. 10s abort,
+retry:false, one in flight; href only after strict200 and unchanged scope/receipt/
+row/ref/number. Uncertainty holds UUID for explicit Try again; no automatic retry,
+send/call/text/batch or outcome inference. Session destruction aborts and clears.
+
+Synthetic route and client tests PASS; unchanged tap/readiness regressions PASS.
+First focused launch omitted the second documented runtime path (dotenv missing
+before test load); no install. New negative exposed possible-status handoff gap,
+fixed only in new boundary; subsequent DNC fixture targeted a different number,
+corrected new fixture to the canonical number, assertions retained. Both failed
+new-test results retained; no existing assertion changed or cause speculation.
+New UI initially failed at import rendering: call handoff requested an icon not
+in the workspace component allowlist; replaced with its existing outward-arrow
+Lucide icon (no new asset). Expanded new UI upload-response diagnostic retained.
+Final actual-route1366/400/412 UI PASS including lost-response replay through the
+real endpoint, cancel/X/Escape, current refusal refresh/no href and geometry;
+three synthetic captures inspected. Existing readiness UI PASS. Full/hosted
+gates pending at preparation. No real
+exports/private production read/import/provider/business execution/manual Railway.
+Full569 NOT DONE; contract price/buyer commitment/cost basis remain separate,
+spread null;570/B28-B35 downstream. Unsupported commands remain OFF.
+
 VERIFIED 2026-11-30 UTC:569e582 RELEASED26d184ecc2744e7d4401d5722af42a685f8e2876,
 head6c56c7dae37bf730675a9be596209eb0ba3d0e7a first hosted46488300441 PASS369/0/0;
 watch25043 TERMINALSUCCESS. Auto8175599097 SUCCESS/wait79339 TERMINALSUCCESS;

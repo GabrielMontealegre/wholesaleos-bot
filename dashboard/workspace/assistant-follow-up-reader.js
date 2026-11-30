@@ -42,7 +42,7 @@
     });
     var rows=list(dto.rows,1000);if(rows.length!==properties.length)invalid();
     rows.forEach(function(row,index){
-      exact(row,['canonical_ref','property','status','cadence_status','deadline_resolution','due_at','outbound_step','refusal','contact_commands_allowed','deadline_requires_resolver','spread','spread_reason'].concat(Object.hasOwn(row,'contact_readiness')?['contact_readiness']:[]));
+      exact(row,['canonical_ref','property','status','cadence_status','deadline_resolution','due_at','outbound_step','refusal','contact_commands_allowed','deadline_requires_resolver','spread','spread_reason'].concat(Object.hasOwn(row,'contact_readiness')?['contact_readiness']:[],Object.hasOwn(row,'local_handoff')?['local_handoff']:[]));
       var p=properties[index];if(row.canonical_ref!==p.canonical_ref||!equal(row.property,p)||row.contact_commands_allowed!==false||row.spread!==null||row.deadline_requires_resolver!==(p.deadline!==null)||!Number.isSafeInteger(row.outbound_step)||row.outbound_step<0||row.outbound_step>10000)invalid();
       if(Object.hasOwn(row,'contact_readiness')){
         var r=row.contact_readiness;exact(r,['source_kind','state','binding_state','reason','best_route','record','cautions','contact_commands_allowed']);
@@ -57,6 +57,10 @@
         if(r.state==='not_reachable'&&(typeof r.reason!=='string'||r.best_route!==null))invalid();
         list(r.cautions,4).forEach(function(s){if(!['confirm_ownership_first','sale_date_unknown','reported_route_restricted','sourced_route_needed'].includes(s))invalid();});
         if(r.best_route!==null){var route=r.best_route;exact(route,['kind','value','source_kind','source_url','evidence_text','captured_at']);if(r.state!=='ready_to_reach_out'||!['phone','email','form','reply_link','mail','mailing'].includes(route.kind))invalid();text(route.value,1000);text(route.source_kind,100);text(route.source_url,2048);text(route.evidence_text,4000);var u=new URL(route.source_url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)invalid();if(route.captured_at!==null)time(route.captured_at);}
+      }
+      if(Object.hasOwn(row,'local_handoff')&&row.local_handoff!==null){
+        var h=row.local_handoff,r=row.contact_readiness;exact(h,['source_kind','number']);
+        if(h.source_kind!=='derived_assistant_local_handoff'||typeof h.number!=='string'||!/^\+1\d{10}$/.test(h.number)||r?.state!=='ready_to_reach_out'||r.record?.kind!=='lead'||r.best_route?.kind!=='phone'||r.best_route.value!==h.number||row.refusal)invalid();
       }
       var date=row.deadline_resolution,raw=p.deadline?.raw_proof;
       exact(date,['status','resolved_iso','past_due','reason','today','source','audit']);
