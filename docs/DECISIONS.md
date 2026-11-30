@@ -1,5 +1,23 @@
 # Decisions
 
+VERIFIED 2026-11-30 UTC:569f585 RELEASEDcafa6b9bbcb7e82b676ae601788885384d545041.
+Reviewed headbf61a0e7ffbd5e1408e23cd9f6c5f8b4cc5124a2 first hosted46531248109
+PASS372/0/0/watch88884TERMINALSUCCESS; local96237PASS372/0/0TERMINALSUCCESS.
+Auto8181018440SUCCESS/wait10796TERMINALSUCCESS; publichealth200/exact dashboard/
+app/sheet10/reader4PASS, auth_controls_checked=false. Exacthead/currentbasee869da4/
+CLEAN/MERGEABLE/allSUCCESS checked before own merge. No unchanged retry/waiver;
+existing assertions unchanged. New focused failures and actual fixes retained below.
+Three synthetic captures inspected; no private production read/login/UI, real
+import/provider/business action, contact-handoff execution or manual Railway.
+Full569 NOT DONE: new #586 requests bounded synthetic money-evidence contract;
+reported asking/last offer/buyer number/closing costs plus canonical binding are
+not verified contract price, buyer commitment or complete cost basis. Canonical
+reviewed-deal estimated_spread (buyer ceiling versus asking) is not verified net
+profit; buyer_committed stage alone is not a committed purchase price. No new
+money or unsupported-channel implementation yet. Own question is not approval;
+spread stays null,570/B28-B35 downstream. #583 closed with Codex release evidence.
+This docs-only record reuses local proof and requires its own exact-head hosted gate.
+
 ASSUMED / APPROVED 2026-11-30 UTC: #583 architect answer7293679608
 (created/updated22:18:56Z, metadata1/open/updated22:18:58Z) authorizes569f
 lead-only operator Phone/Messages handoff, no send/outcome/money behavior.
