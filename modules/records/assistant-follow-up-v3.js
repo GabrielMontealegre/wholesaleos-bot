@@ -61,7 +61,11 @@ function validate(snapshot, options) {
   for (const buyer of snapshot.buyers) if (Object.hasOwn(buyer, 'last_reply_at')) timestamp(buyer.last_reply_at, exported);
   const refs = new Set(), propertySources = new Set(), eventIds = new Set(), eventSources = new Set();
   for (const property of list(snapshot.properties, 1000)) {
-    record(property, ['canonical_ref', 'source_refs', 'label', 'market', 'owner', 'contacts', 'deadline', 'money']);
+    record(property, ['canonical_ref', 'source_refs', 'label', 'market', 'owner', 'contacts', 'deadline', 'money'], ['canonical_ref', 'source_refs', 'label', 'market', 'owner', 'contacts', 'deadline', 'money', 'record_binding']);
+    if (Object.hasOwn(property, 'record_binding')) {
+      record(property.record_binding, ['record_ref', 'bound_at']);
+      text(property.record_binding.record_ref, 128); timestamp(property.record_binding.bound_at);
+    }
     identifier(property.canonical_ref); if (refs.has(property.canonical_ref)) invalid(); refs.add(property.canonical_ref);
     text(property.label); text(property.market, 300, true);
     const sources = list(property.source_refs, 100);

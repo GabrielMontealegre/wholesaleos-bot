@@ -18,7 +18,8 @@
     exact(dto,['source_kind','exported_at','rows','unlinked_events','snapshot_id']);
     var refs=new Set(),coordinates=new Set(),properties=list(source.properties,1000);
     properties.forEach(function(p){
-      exact(p,['canonical_ref','source_refs','label','market','owner','contacts','deadline','money']);id(p.canonical_ref);if(refs.has(p.canonical_ref))invalid();refs.add(p.canonical_ref);text(p.label,300);text(p.market,300,true);
+      exact(p,['canonical_ref','source_refs','label','market','owner','contacts','deadline','money'].concat(Object.hasOwn(p,'record_binding')?['record_binding']:[]));id(p.canonical_ref);if(refs.has(p.canonical_ref))invalid();refs.add(p.canonical_ref);text(p.label,300);text(p.market,300,true);
+      if(Object.hasOwn(p,'record_binding')){exact(p.record_binding,['record_ref','bound_at']);text(p.record_binding.record_ref,128);time(p.record_binding.bound_at);}
       list(p.source_refs,100).forEach(function(s){exact(s,['file','row','captured_at','kind']);file(s.file);text(s.row,128);text(s.kind,80);if(time(s.captured_at)>time(source.exported_at)||time(s.captured_at)>clock+300000)invalid();var key=JSON.stringify([s.file,s.row]);if(coordinates.has(key))invalid();coordinates.add(key);});
       exact(p.owner,['display','deceased','kind']);text(p.owner.display,200,true);text(p.owner.kind,80);if(typeof p.owner.deceased!=='boolean')invalid();
       list(p.contacts,100).forEach(function(c){exact(c,['route','value','source_ref','status','dnc']);if(!['phone','email'].includes(c.route)||c.status!=='possible'||!['yes','no','unknown'].includes(c.dnc))invalid();text(c.value,320,true);if(c.source_ref!==null&&(!Number.isSafeInteger(c.source_ref)||c.source_ref<0||c.source_ref>=p.source_refs.length)||c.value!==null&&c.source_ref===null)invalid();});
@@ -41,8 +42,22 @@
     });
     var rows=list(dto.rows,1000);if(rows.length!==properties.length)invalid();
     rows.forEach(function(row,index){
-      exact(row,['canonical_ref','property','status','cadence_status','deadline_resolution','due_at','outbound_step','refusal','contact_commands_allowed','deadline_requires_resolver','spread','spread_reason']);
+      exact(row,['canonical_ref','property','status','cadence_status','deadline_resolution','due_at','outbound_step','refusal','contact_commands_allowed','deadline_requires_resolver','spread','spread_reason'].concat(Object.hasOwn(row,'contact_readiness')?['contact_readiness']:[]));
       var p=properties[index];if(row.canonical_ref!==p.canonical_ref||!equal(row.property,p)||row.contact_commands_allowed!==false||row.spread!==null||row.deadline_requires_resolver!==(p.deadline!==null)||!Number.isSafeInteger(row.outbound_step)||row.outbound_step<0||row.outbound_step>10000)invalid();
+      if(Object.hasOwn(row,'contact_readiness')){
+        var r=row.contact_readiness;exact(r,['source_kind','state','binding_state','reason','best_route','record','cautions','contact_commands_allowed']);
+        if(r.source_kind!=='derived_assistant_contact_readiness'||r.contact_commands_allowed!==false||!['ready_to_reach_out','not_reachable','reported_only','unlinked','binding_refused'].includes(r.state))invalid();
+        if(r.state==='reported_only'){if(r.binding_state!=='reported_only'||r.reason!==null||r.record!==null||r.best_route!==null||r.cautions.length)invalid();}
+        else if(!p.record_binding)invalid();
+        if(['ready_to_reach_out','not_reachable'].includes(r.state)){if(r.binding_state!=='bound')invalid();exact(r.record,['kind','record_ref']);if(!['lead','deal','buyer','match'].includes(r.record.kind)||r.record.record_ref!==p.record_binding.record_ref||time(p.record_binding.bound_at)>time(source.exported_at)||time(p.record_binding.bound_at)>clock+300000)invalid();}
+        else if(r.record!==null||r.best_route!==null)invalid();
+        if(r.state==='ready_to_reach_out'&&(r.reason!==null||row.refusal))invalid();
+        if(r.state==='unlinked'&&(r.binding_state!=='unlinked'||!['record_not_found','ambiguous_record'].includes(r.reason)))invalid();
+        if(r.state==='binding_refused'&&(r.binding_state!=='refused'||r.reason!=='future_time'))invalid();
+        if(r.state==='not_reachable'&&(typeof r.reason!=='string'||r.best_route!==null))invalid();
+        list(r.cautions,4).forEach(function(s){if(!['confirm_ownership_first','sale_date_unknown','reported_route_restricted','sourced_route_needed'].includes(s))invalid();});
+        if(r.best_route!==null){var route=r.best_route;exact(route,['kind','value','source_kind','source_url','evidence_text','captured_at']);if(r.state!=='ready_to_reach_out'||!['phone','email','form','reply_link','mail','mailing'].includes(route.kind))invalid();text(route.value,1000);text(route.source_kind,100);text(route.source_url,2048);text(route.evidence_text,4000);var u=new URL(route.source_url);if(!['https:','http:'].includes(u.protocol)||u.username||u.password)invalid();if(route.captured_at!==null)time(route.captured_at);}
+      }
       var date=row.deadline_resolution,raw=p.deadline?.raw_proof;
       exact(date,['status','resolved_iso','past_due','reason','today','source','audit']);
       time(date.today+'T00:00:00Z');if(!['UNKNOWN','RESOLVED','AMBIGUOUS','INVALID'].includes(date.status)||typeof date.past_due!=='boolean')invalid();

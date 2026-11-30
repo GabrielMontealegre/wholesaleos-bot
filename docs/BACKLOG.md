@@ -2,6 +2,18 @@
 
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
+569e IN PROGRESS (2026-11-30 UTC), approved #580 answer7287660900:
+optional exact saved-record reference/time, read-time canonical readiness and
+plain-English read-only states/source review. Missing/hidden binding reported
+only, missing/ambiguous refs unlinked, future binding refused. No inferred join.
+Snapshot refusal/DNC only restrict; DNC removes routes, phone absence is not an
+owner-readiness ban (D-018). Existing call/text permissions unchanged; all v3
+commands remain OFF. New pure/actual-route/reader/privacy/stale/negative and
+1366/400/412 UI tests PASS; three synthetic captures inspected. Existing focused
+phone brief/v3/deadline tests PASS. Full/hosted gates pending at preparation.
+No production private read, real import/provider/business write. Full569 remains
+open: command activation/contract basis still separate;570/B28-B35 downstream.
+
 569d [#579](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/579)
 RELEASED7e0b8ccfe38918f7eb4d740329dea219152561c8 (2026-11-30 UTC).
 Exacthead8dc99d3e15efb4d5703da9046bfee4066a4ffe7d first hosted46441643392
@@ -12,7 +24,7 @@ or waiver; existing assertions unchanged. Three synthetic captures inspected.
 Answered #577 closed with Codex release evidence (not a new architect answer).
 This docs-only record reuses local evidence and requires its own hosted gate.
 
-569e read-only identity/readiness binding BLOCKED on bounded contract amendment
+Historical569e read-only identity/readiness binding was BLOCKED on bounded contract amendment
 [#580](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/580).
 Current opaque v3 property ref/display/possible route does not prove a unique
 canonical record, verified property/owner/route role or current ownership.

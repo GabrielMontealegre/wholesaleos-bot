@@ -3,6 +3,7 @@ const express = require('express');
 const crypto = require('node:crypto');
 const { appendSnapshot, latestSnapshot, requestReceiptId, MAX_BYTES } = require('./assistant-snapshot');
 const { projectFollowUpV3 } = require('./assistant-follow-up-v3');
+const { projectContactReadiness } = require('./assistant-contact-readiness');
 const CODES = new Set(['fields_invalid', 'field_invalid', 'id_invalid', 'date_invalid', 'clock_invalid', 'money_invalid',
   'source_file_invalid', 'source_url_invalid', 'schema_invalid', 'version_invalid', 'generated_at_invalid', 'duplicate_id',
   'reference_invalid', 'array_invalid', 'rank_invalid', 'file_invalid', 'file_too_large', 'store_invalid', 'actor_required', 'filename_invalid', 'request_invalid', 'request_conflict']);
@@ -54,11 +55,14 @@ function registerAssistantSnapshotRoutes(app, { db, requireAdmin, requireV3Admin
   app.get(route, noStore, requireAdmin, (req, res) => {
     try {
       const at = now(), signed = canUseV3(req, res) === true;
-      let latest = latestSnapshot(db.readDBStrict(), { now: at, operatorId: req.currentUser?.id }), followUp = null;
+      const store = db.readDBStrict();
+      let latest = latestSnapshot(store, { now: at, operatorId: req.currentUser?.id }), followUp = null;
       const withheld = latest?.snapshot.version === 3 && !signed;
       if (withheld) latest = null;
       else if (latest?.snapshot.version === 3) {
         followUp = { ...projectFollowUpV3(latest.snapshot, {now:at}), snapshot_id:latest.id };
+        const readiness=projectContactReadiness(followUp.rows,store,{now:at,exported_at:latest.snapshot.exported_at,operatorId:req.currentUser?.id,canReadRecords:signed});
+        followUp.rows=followUp.rows.map((row,index)=>({...row,contact_readiness:readiness[index]}));
         latest = { ...latest, snapshot:{...latest.snapshot,properties:followUp.rows.map(row=>row.property)} };
       }
       res.json({ ok: true, latest, now:at, follow_up_v3:followUp, v3_requires_signed_session:withheld,
