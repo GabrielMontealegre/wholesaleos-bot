@@ -10,6 +10,7 @@
   "vendor/tabler-1.6.1/tabler.scoped.css",
   "workspace/app.js",
   "workspace/assistant-model.js",
+  "workspace/assistant-follow-up-reader.js",
   "workspace/assistant-sheet.js",
   "workspace/assistant-v2-fields.js",
   "workspace/components.js",

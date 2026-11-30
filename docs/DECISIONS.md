@@ -1,5 +1,13 @@
 # Decisions
 
+569c gate correction (2026-11-30 UTC): original99b3e8a hosted46353421922
+and local85218 both TERMINAL FAILED355/10/0 total365. No retry of that head.
+Static review found the new public reader missing from the exact production
+asset inventory; checkProductionAssets rejects unlisted public files before
+server startup. Register only this reviewed reader, preserving the guard and
+all test assertions. This establishes an inventory defect, not attribution of
+every failed test. Corrected source requires its own full/hosted gate.
+
 ASSUMED 2026-11-30 UTC: approved #572 reader ships as separate569c under
 AGENTS2/3, with no date/contact/net-spread authority inferred from typed claims.
 Signed browser marker3 plus real signed admin is required both before and after

@@ -17,6 +17,11 @@ test FAILED before fixture health (synthetic_server_exited), cause unknown;
 no targeted retry or workaround. Full suite and hosted gate not started at
 record preparation. No real exports/imports/provider/business operations.
 Full569 NOT DONE; date/contact/money authority and downstream570 still pending.
+Original99b3e8a local85218 and hosted46353421922 both FAILED355/10/0 total365.
+Static self-review found the new reader omitted from the production inventory;
+registering that reviewed public asset preserves the startup guard. No blanket
+cause attribution, assertion change or unchanged retry; corrected head needs
+its own required gate. No merge/deploy occurred.
 Prior569b local76195 finished FAILED360/1/0, total361; hosted361/0/0 remains
 authoritative. Its original failure and logs are retained without rerun.
 
