@@ -1,5 +1,44 @@
 # Decisions
 
+569c gate correction (2026-11-30 UTC): original99b3e8a hosted46353421922
+and local85218 both TERMINAL FAILED355/10/0 total365. No retry of that head.
+Static review found the new public reader missing from the exact production
+asset inventory; checkProductionAssets rejects unlisted public files before
+server startup. Register only this reviewed reader, preserving the guard and
+all test assertions. This establishes an inventory defect, not attribution of
+every failed test. Corrected source requires its own full/hosted gate.
+
+ASSUMED 2026-11-30 UTC: approved #572 reader ships as separate569c under
+AGENTS2/3, with no date/contact/net-spread authority inferred from typed claims.
+Signed browser marker3 plus real signed admin is required both before and after
+body parsing; legacy uploads cannot shadow a newer protected v3 receipt through
+the hosted fallback. Existing D069 lock-off and upload-key v1/v2 scope unchanged.
+Stored v3 receipts are readable, append-only, per operator; current3 remains
+current for old writers, which reject it instead of writing to an older v2.
+
+Trace: assistant JSON -> browser version marker -> strict signed server route ->
+appendSnapshot/decodeSnapshot explicit own allowV3 -> validateFollowUpV3 ->
+original receipt -> latestSnapshot -> signed projectFollowUpV3/redacted contact
+properties -> assistant-follow-up-reader -> assistant-sheet owner list/source
+review. Legacy decoder default, key upload and v2 answer/batch writers remain
+restricted. No saved lead/contact/lifecycle/closure write or outbound command.
+Source-less routes are withheld; sticky typed refusal/DNC are reported only.
+Raw resolver/state-timezone qualification, verified canonical contact readiness
+and contract basis are absent, so Past due and net spread remain unavailable,
+all channel commands OFF. V3 Decision Desk writer is deliberately not enabled.
+No real export read or private production data/capture/import/provider action.
+
+Focused new reader/routes/UI plus legacy snapshot/model/DecisionDesk/upload
+checks PASS; six synthetic1366/400/412 captures inspected. Reader-negative first
+failed because a fixture shared aliases across HTTP DTO/source; JSON round-trip
+corrected only that fixture and retained the negative assertion. New actual-
+server focused test TERMINAL FAILED synthetic_server_exited before fixture
+health/assertions, cause not established; no targeted retry or environment fix.
+Full suite/hosted gate not yet started at record preparation. No existing test
+assertion changed. Prior569b local76195 TERMINAL FAILED360/1/0 total361, retained
+without retry; its exact-head hosted361/0/0 remains authoritative under D067a.
+Full569 NOT DONE;570 downstream and no new B28-B35 work until owner priority met.
+
 VERIFIED 2026-11-29 UTC: pure569b574 RELEASED57708995a551eb1625c126329a47d1b658f71fdd.
 Reviewed head893bb492c739d7dff21ba510d327b2a2e37d908c first hosted46300693911
 PASS361/0/0; auto8150394908 SUCCESS; public health200/exact dashboard/app PASS.

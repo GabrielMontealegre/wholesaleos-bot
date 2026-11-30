@@ -356,3 +356,14 @@ h3 { font-size: var(--ws-type-base); line-height: 1.4; }
 .ws-follow-up-money dd { margin: 4px 0 0; font-size: 16px; }
 .ws-follow-up-review .ws-assistant-source { display: block; margin-block: 8px; }
 @media (max-width: 480px) { .ws-follow-up-money { grid-template-columns: 1fr; } }
+.ws-owner-rows h4 { margin: 0; font-size: 18px; }
+.ws-owner-rows p, .ws-owner-rows blockquote, .ws-owner-routes { font-size: 16px; line-height: 1.5; }
+.ws-owner-rows blockquote { margin: 8px 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--ws-line); white-space: pre-wrap; }
+.ws-owner-rows [data-owner-row] { min-width: 0; overflow-wrap: anywhere; }
+.ws-owner-routes { padding-inline-start: 20px; }
+.ws-owner-routes li { display: grid; gap: 4px; margin-block: 8px; min-width: 0; overflow-wrap: anywhere; }
+.ws-owner-rows p { margin: 4px 0; }
+.ws-owner-rows .ws-follow-up-money { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 8px; }
+.ws-owner-rows .ws-assistant-source { display: block; margin-block: 4px; }
+.ws-owner-routes { margin-block: 4px; }
+.ws-owner-rows [data-owner-routes] > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }

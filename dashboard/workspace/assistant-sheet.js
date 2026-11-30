@@ -13,11 +13,12 @@
   function buyerRow(b,compact){return '<li>'+person(b.name,'Buyer'+(b.company?' · '+b.company:''))+'<p>'+c.escape(b.areas.join(', ')||'Area not reported')+'</p>'+c.badge('Approval reported: '+(b.reported_approval||'Unknown'),'neutral')+' '+c.badge('Proof of funds reported: '+(b.reported_pof===true?'Yes':b.reported_pof===false?'No':'Unknown'),'neutral')+'<p>Reply reported: '+c.escape(stamp(b.last_reply_at))+'</p>'+(compact?'':'<p>'+c.escape(b.buy_box||'Buying criteria not reported')+'</p><p>Last contact: '+c.escape(stamp(b.last_contact))+'</p><p>Phone: '+c.escape(b.phone||'Not reported')+'</p><p>Email: '+c.escape(b.email||'Not reported')+'</p>')+source(b.provenance)+'</li>';}
   async function digest(bytes){var hash=await root.crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(hash)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}
   function create(options){
-    var host=options.host,active=true,ticket=0,view=null,selected=null,busy=false,uncertain=false,message='',canImport=false,loaded=false;
+    var host=options.host,active=true,ticket=0,view=null,selected=null,busy=false,uncertain=false,message='',canImport=false,canImportV3=false,loaded=false;
     var checks=new Set(),markVersions=new Map(),drawer=null,buyerDrawer=null,query='',reading=false,controllers=new Set(),viewerScope=null;
     var answerRows=new Map(),notes=new Map(),answerReady=false,answerBusy=false,answerUnknown=false,answerMessage='',deskTab='desk';
-    rejection.version_invalid='This file uses a different version. Ask for a version 1 or 2 assistant file.';
+    rejection.version_invalid='This file uses a different version. Ask for a supported assistant file.';
     rejection.schema_invalid='Choose an assistant snapshot file.';
+    rejection.request_conflict='The file or import request is stale. Refresh before importing again.';
     async function request(init,path){var controller=new AbortController();controllers.add(controller);var timer=setTimeout(function(){controller.abort();},30000);try{var response=await root.fetch(path||'/api/dashboard/assistant-snapshots',Object.assign({credentials:'include',cache:'no-store'},init||{},{signal:controller.signal}));return {response:response,data:await response.json()};}finally{clearTimeout(timer);controllers.delete(controller);}}
     function alive(t){return active&&t===ticket&&host.isConnected;}
     function status(text){message=text;var e=host.querySelector('[data-assistant-status]');if(e)e.textContent=text;}
@@ -26,13 +27,13 @@
       if(!active||!host.isConnected)return;
       if(drawer){drawer.close();drawer=null;}
       if(buyerDrawer){buyerDrawer.close();buyerDrawer=null;}
-      host.innerHTML='<section class="ws-assistant" aria-label="Assistant sheet"><header class="ws-assistant-header"><div><h2>'+(view&&view.decision_desk?'Decision Desk':'Your assistant sheet')+'</h2>'+(view?'<p>Updated '+c.escape(stamp(view.generated_at))+' by the assistant</p>':'')+'</div><div class="ws-assistant-tools">'+c.button({label:'Open recorded work',icon:'list-checks',iconOnly:true,id:'assistant-recorded-open'})+c.button({label:'Refresh assistant sheet',icon:'refresh-cw',iconOnly:true,id:'assistant-refresh'})+'</div></header>'+
+      host.innerHTML='<section class="ws-assistant" aria-label="Assistant sheet"><header class="ws-assistant-header"><div><h2>'+(view&&view.follow_up_v3?'Deal Desk':view&&view.decision_desk?'Decision Desk':'Your assistant sheet')+'</h2>'+(view?'<p>Updated '+c.escape(stamp(view.generated_at))+' by the assistant</p>':'')+'</div><div class="ws-assistant-tools">'+c.button({label:'Open recorded work',icon:'list-checks',iconOnly:true,id:'assistant-recorded-open'})+c.button({label:'Refresh assistant sheet',icon:'refresh-cw',iconOnly:true,id:'assistant-refresh'})+'</div></header>'+
         '<form class="ws-assistant-import"><input id="assistant-file" type="file" hidden accept=".json,application/json" aria-label="Assistant JSON file" aria-describedby="assistant-status">'+c.button({label:view?'Import a file instead':'Choose assistant file',icon:'folder',id:'assistant-choose'})+c.button({label:"Import today's assistant file",icon:'arrow-up-right',tone:'green',id:'assistant-import',disabled:true})+'</form><p id="assistant-status" data-assistant-status role="status">'+c.escape(message)+'</p>'+
         (reading?c.skeleton('Loading assistant sheet'):view?sheet():loaded?'<p class="ws-muted">No assistant file has been imported. Choose today\'s file to see your next moves.</p>':'')+'</section>'+c.drawer('assistant-detail','Assistant-reported deal')+c.drawer('assistant-buyers','Reported buyers');
       drawer=c.bindDialog(host.querySelector('#assistant-detail'));
       buyerDrawer=c.bindDialog(host.querySelector('#assistant-buyers'));
       host.querySelectorAll('dialog').forEach(function(dialog){dialog.addEventListener('keydown',function(event){if(event.key==='Escape'){event.preventDefault();event.stopPropagation();dialog.close();}},true);});
-      if(view){host.querySelector('#assistant-buyers [data-dialog-body]').innerHTML='<label for="assistant-buyer-search">Search buyers by name or area</label><input id="assistant-buyer-search" type="search" maxlength="200" autocomplete="off"><ul class="ws-list ws-assistant-rows" data-assistant-buyers></ul>';host.querySelector('#assistant-buyers-open').addEventListener('click',buyerDrawer.open);}
+      if(view){host.querySelector('#assistant-buyers [data-dialog-body]').innerHTML='<label for="assistant-buyer-search">Search buyers by name or area</label><input id="assistant-buyer-search" type="search" maxlength="200" autocomplete="off"><ul class="ws-list ws-assistant-rows" data-assistant-buyers></ul>';var buyersButton=host.querySelector('#assistant-buyers-open');if(buyersButton)buyersButton.addEventListener('click',buyerDrawer.open);}
       var input=host.querySelector('#assistant-file'),button=host.querySelector('#assistant-import');button.dataset.assistantImport='';
       host.querySelector('#assistant-choose').addEventListener('click',function(){if(!busy&&!uncertain&&canImport)input.click();});
       if(view)host.querySelector('#assistant-choose').classList.add('ws-assistant-secondary');
@@ -48,6 +49,13 @@
         if(!active||reading||busy||!host.isConnected||!host.contains(button)||!view||view.receipt_id!==reviewReceipt||button.dataset.followUpReview!==reviewId)return;
         var rows=view.follow_up_review.filter(function(row){return row.deal.id===reviewId;});
         if(rows.length===1)detail(rows[0].deal.id);
+      });});
+      host.querySelectorAll('[data-owner-review]').forEach(function(button){var ref=button.dataset.ownerReview;button.addEventListener('click',function(){
+        if(!active||reading||busy||answerBusy||!host.isConnected||!host.contains(button)||view?.receipt_id!==reviewReceipt||button.dataset.ownerReview!==ref||!view.follow_up_v3)return;
+        var rows=view.follow_up_v3.rows.filter(function(row){return row.canonical_ref===ref;});if(rows.length!==1)return;
+        var p=rows[0].property,body=host.querySelector('#assistant-detail [data-dialog-body]');
+        body.innerHTML='<h3>'+c.escape(p.label)+'</h3><p>Reported by the assistant · '+c.escape(ownerTime(view.follow_up_v3.exported_at))+'</p><h4>Source references</h4><ul class="ws-list ws-assistant-rows">'+p.source_refs.map(function(s){return '<li><p>'+c.escape(s.kind.replace(/_/g,' '))+'</p><p>'+c.escape(s.file)+' · Row '+c.escape(s.row)+'</p><p>Captured '+c.escape(ownerTime(s.captured_at))+'</p></li>';}).join('')+'</ul><h4>Deadline evidence</h4><p>Sale date not confirmed</p>'+(p.deadline?'<p>Reported value: '+c.escape(p.deadline.value)+'</p><blockquote>'+c.escape(p.deadline.evidence||'No raw evidence reported')+'</blockquote>':'<p>No deadline evidence reported.</p>')+'<p>Contact readiness: Not verified</p>';
+        drawer.open();
       });});
       host.querySelectorAll('[data-assistant-check]').forEach(function(b){b.addEventListener('change',function(){mark(b);});});
       host.querySelectorAll('[data-assistant-copy]').forEach(function(b){b.addEventListener('click',function(){copyText(Number(b.dataset.assistantCopy));});});
@@ -65,7 +73,33 @@
       }).join('');
       return '<section class="ws-assistant-group ws-follow-up-review" aria-label="Follow-up review"><h3>Follow-up review</h3>'+(rows?'<ul class="ws-list ws-assistant-rows">'+rows+'</ul>':empty())+'</section>';
     }
+    function ownerTime(value){var clock=root.wosCardClock;return value&&clock?clock.formatScheduledTime(value,view.follow_up_v3.now):'Not reported';}
+    function ownerBoard(){
+      var preview=view.follow_up_v3,channels={sms:'Text',email:'Email',call:'Call',facebook:'Facebook',other:'Other'};
+      function step(row){if(['refusal_reported','do_not_contact'].includes(row.status))return 'Do not contact';if(row.property.owner.deceased)return 'Find the heirs';if(!row.property.contacts.some(function(route){return route.value!==null;}))return 'Find a sourced contact route';return row.status==='reply_owed'?'Review the reply':row.status==='first_contact_not_logged'?'Review owner and property evidence':'Review the next follow-up';}
+      function sourceChip(){return '<small class="ws-assistant-source">Assistant file · '+c.escape(ownerTime(preview.exported_at))+'</small>';}
+      function rowMarkup(row){var p=row.property,events=preview.events.filter(function(e){return e.canonical_ref===row.canonical_ref&&Date.parse(e.at)<=Date.parse(preview.now);}).sort(function(a,b){return Date.parse(b.at)-Date.parse(a.at);}),last=events[0];
+        if(last&&row.refusal&&last.event_id===row.refusal.event_id)last=Object.assign({},last,{quote:null});
+        var status={refusal_reported:'Reported refusal - do not contact',do_not_contact:'Do not contact reported',reply_owed:'Reply owed',first_contact_not_logged:'First contact not logged',follow_up_due:'Follow-up due',upcoming:'Upcoming follow-up'}[row.status];
+        var routes=p.contacts.map(function(route){
+          return '<li><span>'+c.escape(route.route==='phone'?'Possible number - not confirmed':'Possible email - not confirmed')+'</span><span>'+c.escape(route.value||'Missing sourced contact')+'</span><small>Do not contact reported: '+c.escape(route.dnc)+'</small>'+(route.source_ref!==null?'<small>'+c.escape(p.source_refs[route.source_ref].file)+' · Row '+c.escape(p.source_refs[route.source_ref].row)+' · '+c.escape(ownerTime(p.source_refs[route.source_ref].captured_at))+'</small>':'')+'</li>';
+        }).join('');
+        var money=[['asking','Asking'],['our_last_offer','Our last offer'],['buyer_number','Buyer number'],['closing_costs','Closing costs']].map(function(pair){return '<div><dt>'+pair[1]+' (reported)</dt><dd>'+c.escape(dollars(p.money[pair[0]]))+sourceChip()+'</dd></div>';}).join('');
+        return '<li data-owner-row><h4>'+c.escape(p.label)+'</h4><p>'+c.escape(p.market||'Market not reported')+'</p><p>'+c.escape(p.owner.display||'Owner not reported')+' (reported owner)</p>'+c.badge(status,['refusal_reported','do_not_contact'].includes(row.status)?'red':'neutral')+
+          '<button class="ws-button" type="button" data-owner-review="'+c.escape(row.canonical_ref)+'">'+c.icon('list-checks')+'<span>Review reported sources</span></button>'+
+          (p.owner.deceased?'<p>Owner reported deceased - find the heirs.</p>':'')+
+          '<p>Next: '+c.escape(step(row))+'</p><p>Contact readiness: Not verified</p>'+
+          (row.refusal?'<blockquote>'+c.escape(row.refusal.quote)+'</blockquote><p>'+c.escape(row.refusal.speaker_role)+' · '+c.escape(ownerTime(row.refusal.at))+' · '+c.escape(row.refusal.source.file)+' · Line '+row.refusal.source.line+'</p>':'')+
+          '<dl class="ws-follow-up-money">'+money+'</dl><p>'+c.escape(row.spread_reason==='closing_costs_missing'?'Spread unknown - closing costs missing':'Spread unknown - contract price and cost basis not verified')+'</p>'+
+          '<p>Last logged touch: '+c.escape(last?ownerTime(last.at)+' · '+channels[last.channel]:'Not reported')+'</p>'+(last?.quote?'<blockquote>'+c.escape(last.quote)+'</blockquote>':'')+
+          '<p>Next touch due (derived): '+c.escape(row.due_at?ownerTime(row.due_at):'Not scheduled')+'</p><p>Sale date not confirmed</p>'+
+          '<details data-owner-routes><summary>Possible contact routes ('+p.contacts.length+')</summary>'+(routes?'<ul class="ws-owner-routes">'+routes+'</ul>':'<p>No sourced contact routes reported.</p>')+'</details></li>';
+      }
+      var groups=[['Follow up today',function(row){return !['refusal_reported','upcoming'].includes(row.status);}],['Upcoming',function(row){return row.status==='upcoming';}],['Closed (no)',function(row){return row.status==='refusal_reported';}]];
+      return groups.map(function(group){var rows=preview.rows.filter(group[1]).sort(function(a,b){return (a.due_at?Date.parse(a.due_at):Infinity)-(b.due_at?Date.parse(b.due_at):Infinity)||(a.canonical_ref<b.canonical_ref?-1:a.canonical_ref>b.canonical_ref?1:0);});return section(group[0],rows.length?'<ul class="ws-list ws-assistant-rows ws-owner-rows">'+rows.map(rowMarkup).join('')+'</ul>':'<p class="ws-muted">No reported properties in this lane.</p>');}).join('')+section('Unlinked',preview.unlinked_events.length?'<ul class="ws-list ws-assistant-rows">'+preview.unlinked_events.map(function(event){return '<li><h4>'+c.escape(channels[event.channel])+' - '+c.escape(event.kind==='refusal'?'reported refusal':event.kind==='reply'?'reply':'logged touch')+'</h4><p>No linked property</p><p>'+c.escape(ownerTime(event.at))+' · '+c.escape(event.speaker_role)+'</p>'+(event.quote?'<blockquote>'+c.escape(event.quote)+'</blockquote>':'')+'<small>'+c.escape(event.source.file)+' · Line '+event.source.line+'</small></li>';}).join('')+'</ul>':'<p class="ws-muted">No unlinked events reported.</p>');
+    }
     function sheet(){
+      if(view.follow_up_v3)return ownerBoard()+followUpReview();
       if(view.decision_desk)return followUpReview()+desk.markup(view,{answers:answerRows,notes:notes,ready:answerReady,busy:answerBusy,uncertain:answerUnknown,message:answerMessage,tab:deskTab},{c:c,stamp:stamp,dollars:dollars});
       var next=view.needs_next;
       var top=next?'<button class="ws-assistant-next" data-assistant-deal="'+c.escape(next.id)+'"><strong>'+c.escape(next.needs_gabriel)+'</strong><span>'+c.escape(next.name)+'</span>'+source(next.provenance)+'</button>':empty();
@@ -129,12 +163,13 @@
         var result=await request(),response=result.response;
         if(!alive(t))return;if(response.status===401||response.status===403){options.onUnauthorized();return;}if(!response.ok)throw Error();
         var data=result.data;if(!alive(t))return;
-        if(data.ok!==true||data.capabilities?.can_import!==true||data.capabilities.schema!=='wos-assistant-snapshot'||data.capabilities.version!==1||data.capabilities.max_bytes!==1048576||typeof data.viewer_scope!=='string'||!/^[a-f0-9]{64}$/.test(data.viewer_scope))throw Error();
-        var next=model.project(data.latest,{today:typeof options.today==='function'?options.today():undefined});if(expected&&(!next||next.receipt_id!==expected.id||next.file_sha256!==expected.sha||next.filename!==expected.filename))throw Error();
-        view=next;viewerScope=data.viewer_scope;canImport=true;loaded=true;uncertain=false;reading=false;message=expected?'Assistant file imported.':view?'':'No file imported yet.';
+        var masked=data.v3_requires_signed_session===true&&data.latest===null&&data.capabilities?.can_import===false;
+        if(data.ok!==true||data.capabilities?.can_import!==true&&!masked||data.capabilities.schema!=='wos-assistant-snapshot'||data.capabilities.version!==1||data.capabilities.max_bytes!==1048576||typeof data.viewer_scope!=='string'||!/^[a-f0-9]{64}$/.test(data.viewer_scope))throw Error();
+        var next=data.latest?.snapshot.version===3?root.WOSAssistantFollowUp.read(data,model):model.project(data.latest,{today:typeof options.today==='function'?options.today():undefined});if(expected&&(!next||next.receipt_id!==expected.id||next.file_sha256!==expected.sha||next.filename!==expected.filename))throw Error();
+        view=next;viewerScope=data.viewer_scope;canImport=data.capabilities.can_import===true;canImportV3=data.capabilities.can_import_v3===true;loaded=true;uncertain=false;reading=false;message=expected?'Assistant file imported.':data.v3_requires_signed_session===true?'A signed admin session is required to view the current owner-lead file.':view?'':'No file imported yet.';
         if(!view||view.receipt_id!==previousSource)notes.clear();
         if(view&&view.decision_desk){draw();try{await loadAnswers(t);}catch(_){if(alive(t)){answerReady=false;answerMessage='Recorded answers are unavailable. Refresh to try again.';}}if(!alive(t)||!view)return;}
-        await restoreChecks(t);if(alive(t)){draw();if(typeof options.onReady==='function')options.onReady();}
+        if(!view?.follow_up_v3)await restoreChecks(t);if(alive(t)){draw();if(typeof options.onReady==='function')options.onReady();}
       }catch(_){if(!alive(t))return;reading=false;canImport=false;loaded=false;view=null;message=expected?'The import may be saved, but the sheet could not be verified. Refresh before importing again.':'Assistant data is unavailable. Refresh to try again.';draw();if(typeof options.onReady==='function')options.onReady();}
     }
     async function upload(){
@@ -143,13 +178,13 @@
       try{
         if(!file.size||file.size>1048576){status('Choose an assistant JSON file smaller than 1 MB.');return;}
         if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\.json$/.test(file.name)||file.name.includes('..')){status('Use a simple JSON filename without folders.');return;}
-        var bytes=await file.arrayBuffer();if(!alive(t))return;var expectedHash=await digest(bytes);if(!alive(t))return;var requestId=root.crypto.randomUUID();
+        var bytes=await file.arrayBuffer();if(!alive(t))return;var v3=false;if(canImportV3){try{v3=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)).version===3;}catch(_){}}var expectedHash=await digest(bytes);if(!alive(t))return;var requestId=root.crypto.randomUUID();
         uncertain=true;
-        var result=await request({method:'POST',headers:{'Content-Type':'application/octet-stream','X-WOS-Assistant-Import':'1','X-WOS-Assistant-Filename':file.name,'X-WOS-Assistant-Request':requestId},body:bytes}),response=result.response;bytes=null;
+        var result=await request({method:'POST',headers:Object.assign({'Content-Type':'application/octet-stream','X-WOS-Assistant-Import':'1','X-WOS-Assistant-Filename':file.name,'X-WOS-Assistant-Request':requestId},v3?{'X-WOS-Assistant-Version':'3'}:{}),body:bytes}),response=result.response;bytes=null;
         if(!alive(t))return;if(response.status===401){options.onUnauthorized();return;}
         var data=result.data;if(!alive(t))return;
         if(response.status===403&&data.code!=='assistant_snapshot_origin_required'){options.onUnauthorized();return;}
-        if(!response.ok){if(response.status>=500)throw Error();uncertain=false;var code=typeof data.code==='string'?data.code.replace(/^assistant_snapshot_/,''):'';status(rejection[code]||'The file was rejected. Ask for a corrected version 1 or 2 assistant file.');return;}
+        if(!response.ok){if(response.status>=500)throw Error();uncertain=false;var code=typeof data.code==='string'?data.code.replace(/^assistant_snapshot_/,''):'';status(rejection[code]||'The file was rejected. Ask for a corrected assistant file.');return;}
         if(data.ok!==true||typeof data.id!=='string'||!/^[a-f0-9]{64}$/.test(data.id)||data.file_sha256!==expectedHash)throw Error();
         busy=false;selected=null;await refresh({id:data.id,sha:expectedHash,filename:file.name});
       }catch(_){if(alive(t)){uncertain=true;selected=null;status('The import outcome is unknown. Refresh before importing again.');}}

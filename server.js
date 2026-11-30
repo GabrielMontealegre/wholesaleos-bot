@@ -2861,7 +2861,7 @@ require('./modules/buyers/sourced-match-routes').register(app, { db, requireAdmi
 require('./modules/records/record-activity-routes').registerRecordActivityRoutes(app, { db, requireAdmin });
 require('./modules/records/lead-contact-tap-routes').registerLeadContactTapRoutes(app, { db, requireAdmin: requireSignedContactAdmin });
 require('./modules/records/conversation-routes').registerConversationRoutes(app, { db, requireAdmin, assistantSnapshotImport: true });
-require('./modules/records/assistant-snapshot-routes').registerAssistantSnapshotRoutes(app, { db, requireAdmin });
+require('./modules/records/assistant-snapshot-routes').registerAssistantSnapshotRoutes(app, { db, requireAdmin, requireV3Admin:requireSignedContactAdmin, canUseV3:contactSummaryAuthorized });
 require('./modules/records/assistant-upload-key-routes').registerAssistantUploadKeyRoutes(app, { db, requireAdmin });
 rememberedDeviceRoutes.registerRememberedDeviceRoutes(app, { db, requireAuth });
 
