@@ -1,5 +1,25 @@
 # Decisions
 
+VERIFIED 2026-11-30 UTC: 569d579 RELEASED7e0b8ccfe38918f7eb4d740329dea219152561c8.
+Exacthead8dc99d3e15efb4d5703da9046bfee4066a4ffe7d firsthosted46441643392
+PASS367/0/0/watch84160TERMINALSUCCESS and local8842PASS367/0/0TERMINALSUCCESS.
+Baseab95e73 CLEAN/MERGEABLE/allSUCCESS checked before own merge. Automatic
+8169498048SUCCESS/wait60191TERMINALSUCCESS; publichealth200/exact dashboard/app/
+sheet8/reader2PASS. No private auth controls/data/login/UI, real import/provider/
+business action or manual Railway. No retries or waiver; no existing assertion
+changed. Three synthetic captures inspected. #577 closed with own release
+record, not a new architect answer. Docs record reuses local proof, own hosted
+gate required. Full569 NOT DONE; next evidence contract asked through #580.
+
+569e BLOCKED on explicit optional unique v3 property-to-canonical binding and
+read-only contact readiness contract, needs-architect580. Current opaque ref
+and display/possible source routes do not establish verified identity/ownership.
+Source trace found canonical buildLeadContactBrief and guarded contact-tap
+route, neither may consume a guessed assistant property identity. Recommend
+existing authority + explicit unique binding + reported/unlinked fallback;
+all commands remain OFF. No auto-merge/address/path/equal-ID join, lead/send/
+tap writer, contract math, real data or provider work. Own question NOT answer.
+
 ASSUMED / APPROVED 2026-11-30 UTC: genuinely new #577 architect answer7281175291
 (14:18:48Z) authorizes569d optional deadline.raw_proof and read-only Past due.
 Strict raw object syntax/size/accessor failures reject; wrong adapter/kind/host/
