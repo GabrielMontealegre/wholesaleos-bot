@@ -2,7 +2,25 @@
 
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
-569d IN PROGRESS (2026-11-30 UTC): new #577 answer7281175291 approves optional
+569d [#579](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/579)
+RELEASED7e0b8ccfe38918f7eb4d740329dea219152561c8 (2026-11-30 UTC).
+Exacthead8dc99d3e15efb4d5703da9046bfee4066a4ffe7d first hosted46441643392
+PASS367/0/0; local8842 PASS367/0/0. Automatic8169498048 SUCCESS; publichealth200
+and exact dashboard/app/sheet8/reader2 static checks PASS. No private production
+read/login/UI, real import/provider/business action or manual Railway. No retry
+or waiver; existing assertions unchanged. Three synthetic captures inspected.
+Answered #577 closed with Codex release evidence (not a new architect answer).
+This docs-only record reuses local evidence and requires its own hosted gate.
+
+569e read-only identity/readiness binding BLOCKED on bounded contract amendment
+[#580](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/580).
+Current opaque v3 property ref/display/possible route does not prove a unique
+canonical record, verified property/owner/route role or current ownership.
+Request optional explicit unique binding using existing canonical authority,
+reported/unlinked fallback; no auto-merge or commands in that evidence slice.
+Full569 NOT DONE; contact readiness/contract basis remain;570/B28-B35 downstream.
+
+New #577 answer7281175291 approved optional
 raw deadline proof using registered origin/field/state and the existing resolver.
 Only source-resolved dates strictly before the injected workspace day enter Past
 due. Unknown/missing/wrong-origin rows remain in their prior cadence lane with
