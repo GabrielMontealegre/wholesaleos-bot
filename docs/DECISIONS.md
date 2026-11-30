@@ -1,5 +1,38 @@
 # Decisions
 
+ASSUMED / APPROVED 2026-11-30 UTC: genuinely new #577 architect answer7281175291
+(14:18:48Z) authorizes569d optional deadline.raw_proof and read-only Past due.
+Strict raw object syntax/size/accessor failures reject; wrong adapter/kind/host/
+registered field or out-of-range integer source_ref remain unknown rows with
+deadline_unproven:forged_or_wrong_origin. Old v3 without proof remains valid,
+same cadence/refusal/DNC behavior and missing_raw_proof reason. No raw imports.
+
+Trace: explicit signed v3 browser JSON -> append/decode -> validateFollowUpV3
+optional raw proof -> unchanged receipt -> projectFollowUpV3 -> registered
+profileForSourceId/sourceHostAllowed/allowed raw field/source capture -> existing
+resolveSourceSaleDate -> audited deadline_resolution -> strict browser reader ->
+owner Past due/source drawer. Original value/resolver_state/source_ref claims
+are preserved, differing copies audited; never infer state from market/ref or
+join any canonical record by address/path/equal ID. No saved lead/date writer.
+
+Pure day is injected (optional today); production default derives the established
+workspace day from injected now using calendar-day/America/Mazatlan, not ambient
+UTC midnight or parsed market. Profile state alone drives the existing legal
+resolver. Require status RESOLVED and date strictly before today; never use
+saleDateStaleness's all_readings_past shortcut. Same-day/future/ambiguous/invalid/
+future-captured proofs do not qualify. Older capture than sale is not staleness
+or evidence the date moved. No cross-receipt proof merger or reschedule writer.
+Sticky refusal/DNC still wins the lane; cadence is retained independently.
+All commands OFF, no v3 answer writer, net spread null, no contract basis inferred.
+
+New pure/reader80-row negative/spies and actual-route UI1366/400/412 PASS; three
+synthetic captures inspected. First new unit fixture omitted latest reader actor,
+corrected explicit synthetic actor only; auth assertions unchanged. Existing
+v3/cadence/reader/routes/snapshot/v2 focused regressions PASS. Full/hosted gates
+not started at preparation. No existing assertion changed or environment fix.
+Full569 NOT DONE: contact readiness/contract authority still incomplete;570 and
+B28-B35 downstream. No private production read/login/UI, provider/business work.
+
 VERIFIED 2026-11-30 UTC: 569c576 RELEASED7a4618f0924df5b02dfe4ee775d72f70b5495872.
 Correctedheadb788ff9f1c8c8fb22c34c6cb864831129b8e6520 hosted46356104201
 PASS365/0/0/watch3054TERMINALSUCCESS and local18610PASS365/0/0TERMINALSUCCESS.

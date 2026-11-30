@@ -2,6 +2,18 @@
 
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
+569d IN PROGRESS (2026-11-30 UTC): new #577 answer7281175291 approves optional
+raw deadline proof using registered origin/field/state and the existing resolver.
+Only source-resolved dates strictly before the injected workspace day enter Past
+due. Unknown/missing/wrong-origin rows remain in their prior cadence lane with
+reasons; source capture and superseded reported claims are retained for review.
+Refusal/DNC precedence, commands OFF, spread unknown and all old v3 uploads stay
+compatible. Pure/reader80-row negatives/spies, actual-route three-size UI and
+legacy focused tests PASS; three synthetic captures inspected. New unit fixture
+actor omission corrected without changing assertions. Full/hosted gate pending.
+No real import/provider/business action or private production read. Full569 NOT
+DONE; contact readiness/contract authority remain,570/B28-B35 downstream.
+
 569c [#576](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/576)
 RELEASED7a4618f0924df5b02dfe4ee775d72f70b5495872 (2026-11-30 UTC).
 Correctedheadb788ff9f1c8c8fb22c34c6cb864831129b8e6520 first hosted46356104201
@@ -13,7 +25,7 @@ The new reader's omitted production inventory entry was corrected without
 changing the inventory guard or any existing assertion; no blanket cause claim.
 This docs-only record reuses local proof; own exact-head hosted gate required.
 
-569d Past due qualification BLOCKED on bounded additive raw source/state
+Historical569d Past due qualification was BLOCKED on bounded additive raw source/state
 contract amendment [#577](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/577).
 Exact v3 deadline fields lack typed state/registered source or unique canonical
 binding; market text and resolver_state are not authority. Recommend optional

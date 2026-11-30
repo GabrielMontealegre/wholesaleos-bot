@@ -1,5 +1,8 @@
 'use strict';
 const { decodeSnapshot, MAX_BYTES } = require('./assistant-snapshot');
+const profiles = require('../sources/county-source-profile-registry');
+const { resolveSourceSaleDate } = require('../research/resolve-source-sale-date');
+const { dayAt } = require('./calendar-day');
 const BASE = ['schema', 'version', 'generated_at', 'deals', 'buyers', 'texts', 'calls', 'emails_waiting', 'open_items', 'agents', 'outreach'];
 const HOUR = 3600000;
 function invalid() { throw Error('assistant_follow_up_v3_invalid'); }
@@ -42,7 +45,8 @@ function plain(value) {
 }
 function validate(snapshot, options) {
   plain(snapshot); plain(options);
-  record(options, ['now'], ['now', 'latest_exported_at']);
+  record(options, ['now'], ['now', 'latest_exported_at', 'today']);
+  if (options.today !== undefined) timestamp(options.today + 'T00:00:00Z');
   const clock = timestamp(options.now), limit = clock + 5 * 60000;
   record(snapshot, [...BASE, 'exported_at', 'properties', 'touches']);
   if (snapshot.version !== 3) invalid();
@@ -76,8 +80,17 @@ function validate(snapshot, options) {
       // Missing/out-of-range source coordinates are withheld, not evidence for a route.
     }
     if (property.deadline !== null) {
-      record(property.deadline, ['kind', 'value', 'source_ref', 'evidence', 'resolver_state']);
+      record(property.deadline, ['kind', 'value', 'source_ref', 'evidence', 'resolver_state'], ['kind', 'value', 'source_ref', 'evidence', 'resolver_state', 'raw_proof']);
       text(property.deadline.kind, 80); text(property.deadline.value, 80); text(property.deadline.evidence, 4000, true); text(property.deadline.resolver_state, 80);
+      if (Object.hasOwn(property.deadline, 'raw_proof')) {
+        const proof = property.deadline.raw_proof;
+        record(proof, ['raw_text', 'raw_field', 'source_adapter_id', 'source_kind', 'source_url', 'source_ref'], ['raw_text', 'raw_field', 'source_adapter_id', 'source_kind', 'source_url', 'source_ref', 'document_text', 'index_sale_date_text']);
+        for (const key of ['raw_text', 'raw_field', 'source_adapter_id', 'source_kind']) text(proof[key], 80);
+        text(proof.source_url, 2048);
+        if (!Number.isSafeInteger(proof.source_ref)) invalid();
+        if (Object.hasOwn(proof, 'document_text')) text(proof.document_text, 4000);
+        if (Object.hasOwn(proof, 'index_sale_date_text')) text(proof.index_sale_date_text, 200);
+      }
     }
     record(property.money, ['asking', 'our_last_offer', 'buyer_number', 'closing_costs']);
     for (const value of Object.values(property.money)) if (value !== null && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER)) invalid();
@@ -105,8 +118,33 @@ function validate(snapshot, options) {
 function validateFollowUpV3(snapshot, options) {
   try { return validate(snapshot, options); } catch (_) { invalid(); }
 }
+function deadlineResolution(property, today, clock) {
+  const deadline = property.deadline, proof = deadline?.raw_proof;
+  const result = { status:'UNKNOWN', resolved_iso:null, past_due:false, reason:'deadline_unproven:missing_raw_proof', today, source:null, audit:[] };
+  if (!proof) return result;
+  const profile = profiles.profileForSourceId(proof.source_adapter_id), source = property.source_refs[proof.source_ref];
+  let url;
+  try { url = new URL(proof.source_url); } catch (_) { /* Wrong origin remains an unknown row. */ }
+  if (!profile || !source || proof.source_ref < 0 || timestamp(source.captured_at) > clock || profile.source_kind !== proof.source_kind ||
+      !profile.parser_options?.sale_date_fields?.includes(proof.raw_field) || !profiles.sourceHostAllowed(profile, proof.source_url) ||
+      !url || url.username || url.password || deadline.kind !== 'sale_date') {
+    result.reason = 'deadline_unproven:forged_or_wrong_origin'; return result;
+  }
+  const resolved = resolveSourceSaleDate(proof);
+  result.source = {source_ref:proof.source_ref, captured_at:source.captured_at, source_adapter_id:profile.source_id,
+    source_kind:profile.source_kind, state:profile.state, raw_field:proof.raw_field, source_url:proof.source_url};
+  result.status = resolved.status;
+  result.reason = resolved.status === 'RESOLVED' ? null : 'deadline_unproven:' + resolved.reason;
+  result.resolved_iso = resolved.status === 'RESOLVED' ? resolved.resolved_iso : null;
+  result.past_due = resolved.status === 'RESOLVED' && resolved.resolved_iso < today;
+  if (deadline.resolver_state !== resolved.status) result.audit.push({field:'resolver_state',old_value:deadline.resolver_state});
+  if (resolved.status === 'RESOLVED' && deadline.value !== resolved.resolved_iso) result.audit.push({field:'value',old_value:deadline.value});
+  if (deadline.source_ref !== proof.source_ref) result.audit.push({field:'source_ref',old_value:deadline.source_ref});
+  return result;
+}
 function projectFollowUpV3(snapshot, options) {
   const input = validateFollowUpV3(snapshot, options), clock = timestamp(options.now);
+  const today = options.today || dayAt(options.now, 'America/Mazatlan');
   const linked = new Map(input.properties.map(property => [property.canonical_ref, []])), unlinked = [];
   for (const event of input.touches) {
     if (!linked.has(event.canonical_ref)) unlinked.push(event);
@@ -133,7 +171,9 @@ function projectFollowUpV3(snapshot, options) {
       timestamp(due);
       status = timestamp(due) <= clock ? 'follow_up_due' : 'upcoming';
     }
-    return { canonical_ref: property.canonical_ref, property, status, due_at: due, outbound_step: outbound.length, refusal,
+    const deadline = deadlineResolution(property, today, clock), cadenceStatus = status;
+    if (deadline.past_due && !refusal && !dnc) status = 'past_due';
+    return { canonical_ref: property.canonical_ref, property, status, cadence_status:cadenceStatus, deadline_resolution:deadline, due_at: due, outbound_step: outbound.length, refusal,
       contact_commands_allowed: false, deadline_requires_resolver: property.deadline !== null, spread: null,
       spread_reason: property.money.closing_costs === null ? 'closing_costs_missing' : 'contract_price_and_cost_basis_review_required' };
   });
