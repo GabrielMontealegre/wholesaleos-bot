@@ -1,5 +1,39 @@
 # Decisions
 
+ASSUMED / APPROVED 2026-11-30 UTC: new #580 architect answer7287660900
+(18:18:45Z) authorizes569e optional exact record_binding and read-only readiness.
+Trace: signed v3 JSON -> strict binding shape/date -> immutable receipt ->
+current signed GET -> record-activity.reference exact namespace lookup -> unique
+current nondeleted record -> recomputed buildLeadContactBrief -> restricted
+readiness DTO -> strict browser reader -> label/source review. No binding from
+canonical_ref, name, address, market or path; no canonical writer/cache/merge.
+
+AGENTS3: record_ref means the existing record-activity public reference namespace
+(WOS-XX/BUY/M plus sequence), checked without normalization, not a bare row.id.
+record-activity routes use requireAdmin with no per-record owner filter; bound
+readiness therefore requires the existing signed-admin capability (exact own
+boolean, default deny) plus actor id. Hidden capability returns identical
+reported_only before record lookup for both found/forged refs. No invented ACL.
+Current duplicate/deleted flags or ID/reference ambiguity cannot become bound.
+Future bound_at is retained as binding_refused/future_time, not a dropped row.
+
+Phone call/text permission is not D-018 general readiness: additive canonical
+brief.readiness recomputes verified property/owner/institution/ownership/refusal
+checks independently of phone availability; all existing call/text fields stay
+unchanged. Proven phone or source-backed owner email/form/mail may be the best
+route; missing route stays null with a caution, not a fabricated value or owner
+ban. Snapshot refusal can only block; DNC removes matching routes (an unidentified
+restricted route withholds that uncertain channel), never unblocks canonical
+refusal/restrictions. DNC does not ban the owner from other channels. Existing
+date unknown/status-check wording remains; commands OFF regardless of readiness.
+
+No real data/production private read, sender/tap/lead writer, provider or money
+change. Full569 NOT DONE: separate reviewed command activation and contract
+basis remain. New synthetic binding/actor/future/forged/ambiguous/stale/refusal/
+DNC/D018/actual-route and three-size UI tests PASS; three captures inspected.
+Existing phone brief/v3/deadline focused regressions PASS; no existing assertion
+changed or failed focused test. Full/hosted gates not started at preparation.
+
 VERIFIED 2026-11-30 UTC: 569d579 RELEASED7e0b8ccfe38918f7eb4d740329dea219152561c8.
 Exacthead8dc99d3e15efb4d5703da9046bfee4066a4ffe7d firsthosted46441643392
 PASS367/0/0/watch84160TERMINALSUCCESS and local8842PASS367/0/0TERMINALSUCCESS.

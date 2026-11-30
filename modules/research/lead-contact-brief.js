@@ -57,10 +57,31 @@ function buildLeadContactBrief(input) {
   const uncertainRestrictions = ['do_not_call', 'do_not_contact'].some(key => row[key] != null && typeof row[key] !== 'boolean') ||
     (lifecycle.quarantined != null && typeof lifecycle.quarantined !== 'boolean');
   const identity = owner(row);
+  // D-018 readiness is independent of phone availability and call/text permission.
+  const property = operational.classify(row);
+  const refusal = row.do_not_contact === true || status(row.contact_workflow_outcome) === 'not_interested' || status(row.contact_workflow_status) === 'closed_not_interested';
+  const ready = !refusal && property.property_verified && !property.source_conflict && !!identity.name &&
+    !institution(row) && !ownershipNeedsReview && (row.archived == null || row.archived === false) && (row.do_not_contact == null || row.do_not_contact === false);
   const allowed = Boolean(identity.name && confirmed[0] && eligibility.callable && !institution(row) && !ownershipNeedsReview && lifecycle.quarantined !== true && !uncertainRestrictions);
   const number = selected ? '+1' + digits(selected.value) : null;
+  const secondary = [...(Array.isArray(row.free_contact_routes) ? row.free_contact_routes : []), row.mailing_route].filter(Boolean).find(route => {
+    const kind = text(route.route_kind);
+    return /^(?:owner_)?(?:email|form|reply_link|mailing|mail)$/.test(kind) && text(route.value) &&
+      provenance.routeHasProvenance(route) && sourceUrl(route.source_url) &&
+      roles.sellerContactEligibility(route).status === roles.SELLER_CONTACT_ELIGIBLE &&
+      route.do_not_contact !== true && !['wrong','rejected','disconnected','do_not_contact'].includes(status(route.status)) &&
+      (route.do_not_contact == null || route.do_not_contact === false) &&
+      (route.risk_flags == null || Array.isArray(route.risk_flags) && !route.risk_flags.some(f => /wrong|reject|do_not_contact/i.test(String(f)))) &&
+      route.operator_disproved !== true && !(Array.isArray(row.contact_workflow_invalidated_routes) ? row.contact_workflow_invalidated_routes : []).some(r => text(r && r.value).toLowerCase() === text(route.value).toLowerCase()) &&
+      text(route.evidence_text).toLowerCase().includes(text(route.value).toLowerCase());
+  });
+  const best = allowed ? selected : secondary;
+  const bestRoute = best ? {kind:allowed ? 'phone' : text(best.route_kind).replace(/^owner_/, ''),value:allowed ? number : text(best.value),
+    source_kind:text(best.source_kind),source_url:sourceUrl(best.source_url),evidence_text:text(best.evidence_text),captured_at:text(best.captured_at || best.source_captured_at) || null} : null;
   return {
     source_kind: 'derived_contact_brief', owner: identity, context: buildContactCardContext(row),
+    readiness: { ready, refused:refusal, best_route:ready ? bestRoute : null, reason:refusal ? 'owner_refused' : !property.property_verified || property.source_conflict ? 'property_unverified' :
+      !identity.name ? 'owner_unverified' : institution(row) ? 'institutional_owner' : ownershipNeedsReview ? 'ownership_changed' : row.archived === true ? 'record_archived' : ready ? null : 'restrictions_unverified' },
     phone: selected ? {
       number, confirmed: confirmed.includes(selected),
       label: confirmed.includes(selected) ? 'Source-backed owner or occupant number' : 'Possible number - not confirmed',
