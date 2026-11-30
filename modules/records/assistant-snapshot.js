@@ -50,9 +50,17 @@ function sourceURL(value) {
   try { const url = new URL(value); if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) fail('source_url_invalid'); }
   catch (_) { fail('source_url_invalid'); }
 }
-function validate(snapshot, now, { storedReplies = false } = {}) {
+function validate(snapshot, now, { storedReplies = false, allowV3 = false } = {}) {
   const version = snapshot && typeof snapshot === 'object' && Object.getOwnPropertyDescriptor(snapshot, 'version');
   if (!version || !Object.hasOwn(version, 'value')) fail('fields_invalid');
+  if (version.value === 3) {
+    if (allowV3 !== true) fail('version_invalid');
+    try {
+      require('./assistant-follow-up-v3').validateFollowUpV3(snapshot, { now: new Date(now).toISOString() });
+      time(snapshot.generated_at, now, 'generated_at_invalid');
+    } catch (_) { fail('fields_invalid'); }
+    return;
+  }
   object(snapshot, ['schema', 'version', 'generated_at', 'deals', 'buyers', 'texts', 'calls', 'emails_waiting', ...(version.value === 2 ? ['open_items', 'agents', 'outreach'] : [])]);
   if (snapshot.schema !== 'wos-assistant-snapshot') fail('schema_invalid');
   if (![1, 2].includes(snapshot.version)) fail('version_invalid');
@@ -102,13 +110,14 @@ function validate(snapshot, now, { storedReplies = false } = {}) {
   });
   if (snapshot.version === 2) validateV2Fields(snapshot, { now: new Date(now).toISOString(), existingIds: [...ids] });
 }
-function decodeSnapshot(bytes, { now } = {}) {
+function decodeSnapshot(bytes, options = {}) {
+  const { now } = options;
   const clock = time(now, Infinity, 'clock_invalid');
   if (!Buffer.isBuffer(bytes) || !bytes.length) fail('file_invalid');
   if (bytes.length > MAX_BYTES) fail('file_too_large', 413);
   let snapshot;
   try { snapshot = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch (_) { fail('file_invalid'); }
-  validate(snapshot, clock, { storedReplies: true });
+  validate(snapshot, clock, { storedReplies: true, allowV3: Object.getOwnPropertyDescriptor(options, 'allowV3')?.value === true });
   return { snapshot, file_sha256: crypto.createHash('sha256').update(bytes).digest('hex') };
 }
 function receipts(store) {
@@ -127,7 +136,7 @@ function receipts(store) {
         !validActor(row.operator_id) ||
         typeof row.filename !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\.json$/.test(row.filename) || row.filename.includes('..')) fail('store_invalid');
     // The compatible reader shipped before the additive D064 writer.
-    try { validate(row.snapshot, time(row.imported_at), { storedReplies: true }); if (row.generated_at !== row.snapshot.generated_at) fail('store_invalid'); }
+    try { validate(row.snapshot, time(row.imported_at), { storedReplies: true, allowV3: true }); if (row.generated_at !== row.snapshot.generated_at) fail('store_invalid'); }
     catch (_) { fail('store_invalid'); }
     seen.add(row.id);
   }
@@ -138,11 +147,12 @@ function keyReceiptId(operatorId, fileSha256) {
   if (typeof fileSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(fileSha256)) fail('request_invalid');
   return crypto.createHash('sha256').update(JSON.stringify(['assistant_snapshot_key_transport_v1', operatorId, fileSha256])).digest('hex');
 }
-function appendWithTransport(store, bytes, { now, operatorId, filename }, { requestId, uploadSha } = {}) {
+function appendWithTransport(store, bytes, options, { requestId, uploadSha } = {}) {
+  const { now, operatorId, filename } = options;
   if (!validActor(operatorId)) fail('actor_required', 403);
   if (typeof filename !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\.json$/.test(filename) || filename.includes('..')) fail('filename_invalid');
   const transportId = uploadSha !== undefined ? keyReceiptId(operatorId, uploadSha) : requestId === undefined ? null : requestReceiptId(operatorId, requestId);
-  const previous = receipts(store), decoded = decodeSnapshot(bytes, { now }), imported_at = new Date(time(now)).toISOString();
+  const previous = receipts(store), decoded = decodeSnapshot(bytes, { now, allowV3: uploadSha === undefined && Object.getOwnPropertyDescriptor(options, 'allowV3')?.value === true }), imported_at = new Date(time(now)).toISOString();
   if (uploadSha !== undefined && uploadSha !== decoded.file_sha256) fail('request_conflict', 409);
   if (transportId) {
     const prior = previous.find(row => row.id === transportId);
@@ -153,6 +163,10 @@ function appendWithTransport(store, bytes, { now, operatorId, filename }, { requ
     }
   }
   if (previous.some(row => time(row.imported_at, Infinity, 'store_invalid') > Date.parse(imported_at))) fail('clock_invalid', 409);
+  if (decoded.snapshot.version === 3) {
+    const latest = previous.filter(row => row.operator_id === operatorId).at(-1);
+    if (latest && time(decoded.snapshot.exported_at) < time(latest.snapshot.exported_at || latest.generated_at)) fail('request_conflict', 409);
+  }
   const receipt = { id: transportId || crypto.createHash('sha256').update(JSON.stringify([previous.length, imported_at, operatorId, decoded.file_sha256])).digest('hex'),
     source_kind: 'assistant_snapshot_import', imported_at, file_sha256: decoded.file_sha256, generated_at: decoded.snapshot.generated_at, filename, operator_id: operatorId, snapshot: decoded.snapshot };
   return { ...store, assistant_snapshots: previous.concat(receipt) };

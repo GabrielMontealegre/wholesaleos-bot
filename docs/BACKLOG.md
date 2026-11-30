@@ -2,6 +2,24 @@
 
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
+569c IN PROGRESS (2026-11-30 UTC): approved #572 synthetic v3 signed-admin
+browser upload, append-only receipt reader and read-only owner review UI.
+Upload-key transport stays v1/v2; D069 lock-off remains unchanged. Current v3
+receipts are withheld from fallback sessions; auth is rechecked after body read,
+including a current receipt changing during a legacy upload. Sourced contact
+disclosures and refusal provenance do not enable channel commands. Deadline
+claims do not establish Past due; missing contract authority means no net spread.
+Existing v1/v2 review remains, while v3 Decision Desk writes stay unavailable.
+Focused reader/routes/UI and legacy regressions PASS; six synthetic desktop/
+phone captures inspected. First reader-negative fixture alias corrected at JSON
+transport boundary without weakening its assertion. New real-server focused
+test FAILED before fixture health (synthetic_server_exited), cause unknown;
+no targeted retry or workaround. Full suite and hosted gate not started at
+record preparation. No real exports/imports/provider/business operations.
+Full569 NOT DONE; date/contact/money authority and downstream570 still pending.
+Prior569b local76195 finished FAILED360/1/0, total361; hosted361/0/0 remains
+authoritative. Its original failure and logs are retained without rerun.
+
 569b [#574](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/574)
 RELEASED57708995a551eb1625c126329a47d1b658f71fdd. Exacthead893bb492c739d7dff21ba510d327b2a2e37d908c
 firsthosted46300693911 PASS361/0/0; auto8150394908 SUCCESS; public health200 and
