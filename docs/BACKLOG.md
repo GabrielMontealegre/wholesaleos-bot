@@ -1,5 +1,21 @@
 # Backlog
 
+569h IN PROGRESS (2026-12-01 UTC), optional Money disclosure already approved
+by #586 answer7298478954. Current strict v3 DTO -> native inline disclosure:
+verified sourced contract, existing reported profit/flags and explicit missing
+commitment/complete costs, conflict/invalid/hidden/unbound. Original reported
+snapshot amounts and old DTO behavior retained. No calculator, source writer,
+ranking/readiness/offer input or channel activation; spread remains null.
+First actual-route1366/400/412 UI PASS; three synthetic captures inspected.
+Visual review found legacy spread wording contradicted verified contract price;
+new wording narrows the missing items only for verified-contract rows, with a
+new assertion; final focused UI PASS at all three sizes; final images inspected
+under docs/screens/2026-12-01-v3-money-evidence. First full local56704
+PASS375/0/0, terminal, retained569h-local-suite.log; first hosted gate pending.
+No local full retry/skip/waiver. No existing assertion
+changed. Full569 NOT DONE;570/B28-B35 downstream. No private production reads,
+real imports/provider/outreach/business actions or manual Railway.
+
 569g [#588](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/588)
 RELEASED8fe6910f45e8797249af6de7316743342cee56a3 (2026-12-01 UTC), approved
 #586 answer7298478954. Head824b55aab05b9365c0efd63c3a5de13c8644aec3 first

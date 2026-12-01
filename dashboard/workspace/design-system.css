@@ -367,3 +367,9 @@ h3 { font-size: var(--ws-type-base); line-height: 1.4; }
 .ws-owner-rows .ws-assistant-source { display: block; margin-block: 4px; }
 .ws-owner-routes { margin-block: 4px; }
 .ws-owner-rows [data-owner-routes] > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.ws-money-evidence { border-block: 1px solid var(--ws-line); margin-block: 8px; }
+.ws-money-evidence > summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.ws-money-evidence dd > * { display: block; overflow-wrap: anywhere; }
+.ws-money-evidence dd > span, .ws-money-evidence small { font-size: 14px; line-height: 1.5; }
+.ws-money-evidence dd > a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 480px) { .ws-owner-rows .ws-money-evidence .ws-follow-up-money { grid-template-columns: 1fr; } }

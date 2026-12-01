@@ -110,6 +110,34 @@
     function ownerTime(value){var clock=root.wosCardClock;return value&&clock?clock.formatScheduledTime(value,view.follow_up_v3.now):'Not reported';}
     function deadlineLabel(row){var d=row.deadline_resolution;return d.status==='RESOLVED'?'Sale date: '+stamp(d.resolved_iso)+' (source-resolved)':'Sale date not confirmed';}
     function readinessLabel(row){return {ready_to_reach_out:'Ready to reach out - review the current record',not_reachable:'Not reachable - review the current record',reported_only:'Reported - not verified',unlinked:'Not linked to a saved record',binding_refused:'Record link needs review'}[row.contact_readiness?.state]||'Reported - not verified';}
+    function moneyEvidence(row){
+      var evidence=row.money_evidence;if(!evidence)return '';
+      var content;
+      if(!evidence.visible)content='<p>Money evidence unavailable for this record.</p>';
+      else if(evidence.missing_reasons.includes('binding_required'))content='<p>Contract and cost evidence requires a linked saved record. Assistant amounts remain reported, not verified.</p>';
+      else {
+        var labels={contract_price:'Contract price',buyer_commitment_price:'Buyer commitment price',cost_basis:'Complete reviewed costs',estimated_profit:'Estimated profit - reported, not verified'};
+        var missing={contract_price:'Missing: reviewed contract price',buyer_commitment_price:'Missing: verified buyer commitment',cost_basis:'Missing: individually sourced, reviewed cost components',estimated_profit:'Missing: exact buyer and deal price report'};
+        content='<dl class="ws-follow-up-money">'+Object.keys(labels).map(function(key){
+          var v=evidence[key],supported=v.status==='verified'||v.status==='reported';
+          var amount=supported?(key==='estimated_profit'?dollars(v.amount_cents.low/100)+' - '+dollars(v.amount_cents.high/100):dollars(v.amount_cents/100)):'';
+          var state={missing:missing[key],conflict:'Conflicting sources - review the evidence',invalid:'Invalid evidence - review the source',verified:'Verified contract evidence',reported:'Reported - not verified'}[v.status];
+          var provenance='';
+          if(supported){
+            provenance='<small>'+c.escape(v.source_kind==='operator_submitted_source'?'Contract price update':'Reported price calculation')+' · Captured '+c.escape(ownerTime(v.captured_at))+'</small>';
+            if(v.reviewed_at)provenance+='<small>Reviewed '+c.escape(ownerTime(v.reviewed_at))+'</small>';
+            if(key==='contract_price')provenance+='<a href="'+c.escape(v.source_ref)+'" target="_blank" rel="noopener noreferrer">Review contract source</a>';
+            if(key==='estimated_profit')provenance+='<small>'+c.escape({reported_total:'Costs: reported total, not a complete reviewed basis',configured_estimate:'Costs: configured estimate, not verified',not_recorded:'Costs: not recorded'}[v.flags.costs_basis]||'Cost basis not verified')+'</small><small>Buyer commitment and proof of funds are not established.</small>';
+          }
+          return '<div data-money-field="'+key+'"><dt>'+labels[key]+'</dt><dd>'+(amount?'<strong>'+c.escape(amount)+'</strong>':'')+'<span>'+c.escape(state)+'</span>'+provenance+'</dd></div>';
+        }).join('')+'</dl>';
+      }
+      return '<details class="ws-money-evidence" data-owner-money><summary>Money evidence</summary>'+content+'</details>';
+    }
+    function spreadLabel(row){
+      if(row.money_evidence?.visible&&row.money_evidence.contract_price?.status==='verified')return 'Spread unknown - buyer commitment and complete costs not verified';
+      return row.spread_reason==='closing_costs_missing'?'Spread unknown - closing costs missing':'Spread unknown - contract price and cost basis not verified';
+    }
     function deadlineReason(reason){return {missing_raw_proof:'Raw source proof is missing.',forged_or_wrong_origin:'Source origin or field could not be verified.',two_digit_year:'The source year is incomplete.',date_order_unproven:'Date order is not proven.',conflicting_named_dates:'The source reports conflicting dates.',rule_conflict:'The source date evidence conflicts.',invalid_calendar_date:'The source date is not a valid calendar date.',not_supported_numeric_date:'The source date needs supported raw proof.',only_day_first_is_sale_day:'The source date order is not proven.'}[(reason||'').replace('deadline_unproven:','')]||'';}
     function ownerBoard(){
       var preview=view.follow_up_v3,channels={sms:'Text',email:'Email',call:'Call',facebook:'Facebook',other:'Other'};
@@ -131,7 +159,7 @@
           (row.contact_readiness?.best_route?'<p>Current sourced route: '+c.escape(row.contact_readiness.best_route.value)+'</p><small>'+c.escape(row.contact_readiness.best_route.source_url)+' · '+c.escape(row.contact_readiness.best_route.captured_at?ownerTime(row.contact_readiness.best_route.captured_at):'Capture time not reported')+'</small>':'')+
           (row.contact_readiness?.cautions.includes('confirm_ownership_first')?'<p>Sale date passed - confirm ownership first.</p>':'')+
           (row.refusal?'<blockquote>'+c.escape(row.refusal.quote)+'</blockquote><p>'+c.escape(row.refusal.speaker_role)+' · '+c.escape(ownerTime(row.refusal.at))+' · '+c.escape(row.refusal.source.file)+' · Line '+row.refusal.source.line+'</p>':'')+
-          '<dl class="ws-follow-up-money">'+money+'</dl><p>'+c.escape(row.spread_reason==='closing_costs_missing'?'Spread unknown - closing costs missing':'Spread unknown - contract price and cost basis not verified')+'</p>'+
+          '<dl class="ws-follow-up-money">'+money+'</dl><p>'+c.escape(spreadLabel(row))+'</p>'+moneyEvidence(row)+
           '<p>Last logged touch: '+c.escape(last?ownerTime(last.at)+' · '+channels[last.channel]:'Not reported')+'</p>'+(last?.quote?'<blockquote>'+c.escape(last.quote)+'</blockquote>':'')+
           '<p>Next touch due (derived): '+c.escape(row.due_at?ownerTime(row.due_at):'Not scheduled')+'</p><p>'+c.escape(deadlineLabel(row))+'</p>'+(row.deadline_resolution.reason?'<p>'+c.escape(deadlineReason(row.deadline_resolution.reason))+'</p>':'')+
           '<details data-owner-routes><summary>Possible contact routes ('+p.contacts.length+')</summary>'+(routes?'<ul class="ws-owner-routes">'+routes+'</ul>':'<p>No sourced contact routes reported.</p>')+'</details></li>';
