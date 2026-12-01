@@ -1,5 +1,30 @@
 # Decisions
 
+VERIFIED 2026-12-01 UTC:569j596 runtime RELEASED320cf4ceaa350303383447ba2afd8ad851cf422a
+and recovery601 VERIFIED51911b4e32a6a9770726c7ddd047c204b5fa49ed. Runtime first
+hosted46721775626PASS378/0/0/auto8206190813/public exactstaticPASS. Docs598 first
+hosted46727172281PASS378/0/0 but auto wait96596TERMINALdeadline exceeded15minutes.
+No deployment success or cause inferred; no wait retry/manual Railway. Bounded
+publichealth/staticPASS alone was not commit proof, since docs assets unchanged.
+AGENTS7 first-parent docs-only rollback601 head2eb2f8688a9085cf0c1ac71bd4ad4f211b22da7d
+first hosted46734099871PASS378/0/0/watch91838TERMINALSUCCESS, auto8207629863SUCCESS/
+wait91900TERMINALSUCCESS/publichealth200/exact dashboard/app/sheet13/reader6/style22PASS.
+auth_controls_checked=false. Exacthead/currentbase164db6c/CLEAN/MERGEABLE/allSUCCESS
+before own merge. Git trees51911b4 and320cf4c equal; runtime596 intact. Recovery600
+closed with observed evidence, not new architecture authority. No repeated
+revert churn; one corrected record from recovered main, own hosted gate required.
+
+First local569j32080FAILED377/1/0 total378 shared-dashboard-login42:144 assertionfalse/
+markupDifferencenull,causeunverified, retained569j-local-suite.log; new unit/UI PASS.
+No unchanged local/failed-test rerun, auth assertion/timeout/fixture edit,
+environment/common-cause claim, full/hosted retry/skip/waiver. Exact-head hosted
+gate authoritative under D067a/user order. Six masked synthetic captures inspected.
+594answer7320752758 delivered only source-bound reported roles/buyer attribution,
+unknown/future/conflict handling, no recipient/readiness/money/ranking/send authority.
+No private production API/UI/data/real import/business/provider/manual Railway.
+Full569 NOT DONE;597 reported-money ordering needs a compatible bounded answer;
+own question NOT approval. Email/verified basis/canonical identity stay deferred.
+
 APPROVED / ASSUMED 2026-12-01 UTC:569j uses #594 answer7320752758.
 Optional exact property.people max20, local person_ref/display/approved role/
 role_source_ref/role_evidence; optional buyer_number_attribution requires a
