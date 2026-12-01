@@ -1,5 +1,30 @@
 # Decisions
 
+VERIFIED 2026-12-01 UTC:569i593 RELEASEDcd104fb5b28c7f5d0be36121d1493db122cce599.
+Exacthead5f92bbfc0216dc16be453230d0c88c92c8ab37bc first hosted46676001240
+PASS376/0/0/watch55518TERMINALSUCCESS; local50607PASS376/0/0TERMINALSUCCESS.
+Auto8200303595SUCCESS/wait59611TERMINALSUCCESS; publichealth200/exact dashboard/
+app/sheet12/style21PASS, auth_controls_checked=false. Exacthead/currentbase66080d3/
+CLEAN/MERGEABLE/allSUCCESS before own merge;10files177+/2-,scan0/diffclean.
+Approved591answer7314058665 narrowed Copy delivered: volatile operator text only,
+masked recipient/own-phone confirmation/300codepoints/current client recheck;
+no network/storage/server/tap/send/provider/outcome. No claim to verify unseen
+server changes on Copy. Email OFF. Three synthetic masked screenshots inspected.
+Initial focused test syntax typo fixed before first full run; existing assertions
+unchanged, no full/hosted retry/skip/waiver. No private production API/UI/data,
+real imports/business actions/manual Railway. Full569 NOT DONE;570/B28-B35 wait.
+
+ASSUMED 2026-12-01 UTC: next569j reported card-person roles/buyer attribution
+requires a bounded additive provenance contract from needs-architect594.
+Current owner.kind is not a role relation; scalar buyer_number has no typed
+person attribution. Do not infer from prose, names, possible routes or matches.
+Recommend optional source-bound reported tuples, old snapshots compatible,
+unknown/conflict withholding; no recipient/commitment/readiness/ranking/profit
+authority. Own594 question is NOT approval; no implementation until compatible
+answer. Existing503 stage-evidence question remains separate. Email stays
+deferred by591, missing buyer commitment/complete costs stay missing/spreadnull.
+This docs-only release record reuses completed local evidence, own hosted gate.
+
 APPROVED / ASSUMED 2026-12-01 UTC: 569i follows #591 architect answer7314058665
 (2026-12-01T14:19:15Z): operator-authored volatile Copy only; email stays OFF.
 Reuse the existing signed GET handoffForRow projection and strict reader, with
