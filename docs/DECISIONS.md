@@ -1,5 +1,35 @@
 # Decisions
 
+ASSUMED / APPROVED 2026-12-01 UTC:569h is the optional read-only Money
+disclosure permitted by already read #586 answer7298478954. No new authority
+contract requested. Trace: original immutable snapshot money + current exact
+canonical raw review + existing match-profit ->569g signed GET money_evidence
+->strict reader5->assistant-sheet.ownerBoard->native inline details. No new
+writer, upload format, calculator or additional request; no ranking/readiness/
+offers, spread or channel changes. Sheet11/style20; reader5 unchanged.
+
+Use existing design tokens/typography, two columns desktop/one phone, unframed
+native summary (keyboard/touch), no overlay/state store. Source link only for
+already validated contract URL, escaped/no opener; capture/review times use the
+existing injected owner clock. No opaque receipt/report IDs as card labels.
+USD cents convert for display only; exact existing profit range remains reported,
+with preserved cost-basis/funds cautions. Missing costs/commitment never become
+zero. Conflict/invalid never show an amount; hidden/no binding withhold new panel
+amounts. Existing reported snapshot grid remains unchanged, including explicit
+reported zero costs. Absent optional DTO has no disclosure. Refresh destroys old
+details/amounts, strict malformed DTO fails closed. No new money commands.
+
+First new actual-route UI PASS1366/400/412; three synthetic masked captures
+inspected. Visual review found prior generic spread text contradicted newly
+verified contract evidence; narrow wording only when DTO contract is verified
+to buyer commitment/complete costs still missing. Spread stays null; legacy
+wording unchanged. New regression assertion added; no existing assertion edited.
+Final focused actual-route UI PASS1366/400/412 with new wording regression;
+three final synthetic masked captures inspected in docs/screens/2026-12-01-v3-money-evidence.
+First full local56704 PASS375/0/0, terminal, retained569h-local-suite.log;
+no full retry/skip/waiver. First exact-head hosted gate pending. Only synthetic fixtures/local requests;
+no private production data/captures or real imports/provider/business actions.
+
 VERIFIED 2026-12-01 UTC:569g588 RELEASED8fe6910f45e8797249af6de7316743342cee56a3.
 Exacthead824b55aab05b9365c0efd63c3a5de13c8644aec3 first hosted46566012463
 PASS374/0/0/watch38428TERMINALSUCCESS; local31230PASS374/0/0TERMINALSUCCESS.
