@@ -1,35 +1,6 @@
 # Backlog
 
-569j [#596](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/596)
-RELEASED320cf4ceaa350303383447ba2afd8ad851cf422a (2026-12-01 UTC), approved
-by #594 answer7320752758. Head9cfa3185a16c24812b788bc746c1fb5473325f4b;
-first hosted46721775626 PASS378/0/0/watch62539TERMINALSUCCESS.
-Auto8206190813SUCCESS/wait6920TERMINALSUCCESS; publichealth200/exact dashboard/
-app/sheet13/reader6/style22PASS,auth_controls_checked=false. Exacthead/currentbase
-54e892f/CLEAN/MERGEABLE/allSUCCESS before own merge;17files197+/7-,scan0/diffclean.
-Optional exact reported people/roles and buyer attribution retain source file/
-row/capture/evidence. Unknown/future/conflicting roles remain visibly unconfirmed;
-unsupported buyer attribution retains amount and withholds name. Old snapshots
-compatible; no recipient/readiness/money/ranking/send authority or new writer.
-Six final masked synthetic people/buyer1366/400/412 captures inspected; focused
-and new full-run unit/UI tests PASS. First local32080FAILED377/1/0 total378,
-shared-dashboard-login42:144 assertionfalse/markupDifferencenull, cause unverified;
-retained569j-local-suite.log. No unchanged local/failed-original rerun, auth test
-edit, speculative environment/common-cause attribution, full/hosted retry or waiver.
-D067a/user PR-head gate applies; every hosted gate green before own merge.
-No production private API/UI/data, real import/business/provider/outreach/manual
-Railway. This docs-only record reuses retained local and completed hosted evidence,
-with its own first exact-head hosted gate required.
-
-Full569 NOT DONE;570/B28-B35 downstream. Next569k BLOCKED on
-[#597](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/597): exact
-reported-money ordering/currentness/privacy contract. Recommended existing
-reported estimated-profit low bound only within lanes, unknown-last and due/key
-ties, but no ranking implementation before compatible approval. Own597 question
-is NOT approval; email, verified money basis and canonical identity remain deferred.
-Historical594 blocked/preparation notes below are superseded only for released569j.
-
-Historical preparation 2026-12-01 UTC:569j follows #594 architect answer7320752758
+ACTIVE 2026-12-01 UTC:569j follows #594 architect answer7320752758
 (2026-12-01T18:19:14Z): optional source-bound reported people/roles and explicit
 buyer-number attribution only. Exact structural validation/strict reader;
 unknown, future-clock source and conflicting same-name roles remain visibly

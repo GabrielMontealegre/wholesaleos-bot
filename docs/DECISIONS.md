@@ -1,30 +1,5 @@
 # Decisions
 
-VERIFIED 2026-12-01 UTC:569j596 RELEASED320cf4ceaa350303383447ba2afd8ad851cf422a.
-Exacthead9cfa3185a16c24812b788bc746c1fb5473325f4b first hosted46721775626
-PASS378/0/0/watch62539TERMINALSUCCESS; auto8206190813SUCCESS/wait6920TERMINALSUCCESS.
-Publichealth200/exact dashboard/app/sheet13/reader6/style22PASS,auth_controls_checked=false.
-Exacthead/currentbase54e892f/CLEAN/MERGEABLE/allSUCCESS before own merge.
-17files197+/7-,scan0/diffclean; six final masked synthetic screenshots inspected.
-First local32080FAILED377/1/0 total378 shared-dashboard-login42:144 assertionfalse/
-markupDifferencenull,cause unverified; retained569j-local-suite.log. Both new569j
-tests PASS in full run. No unchanged local/failed-test rerun, auth assertion/
-timeout/fixture edit, speculative environment/common-cause claim, full/hosted
-retry/skip/waiver. D067a/user exact-head hosted gate authoritative, not a waiver.
-594answer7320752758 delivered only reported source-bound roles/buyer attribution;
-no recipient/readiness/commitment/money/ranking/send authority, email still OFF.
-No private production data/UI/capture/real import/business/manual Railway.
-Full569 NOT DONE;570/B28-B35 stay downstream.
-
-ASSUMED 2026-12-01 UTC: money-first ranking remains deferred by594 and requires
-needs-architect597 contract. Current estimated-profit reported range is not
-verified money, snapshot scalar subtraction is not a new calculator, contract
-price is not profit. Recommend current strict reported existing-calculator low
-bound within lanes only, unknown-last/due/key ties, but this is a QUESTION, not
-approval. No597 ranking/test/runtime changes until compatible bounded answer.
-Email/verified basis/canonical stages remain separate. This docs-only release
-record reuses retained local evidence and requires its own hosted gate.
-
 APPROVED / ASSUMED 2026-12-01 UTC:569j uses #594 answer7320752758.
 Optional exact property.people max20, local person_ref/display/approved role/
 role_source_ref/role_evidence; optional buyer_number_attribution requires a
