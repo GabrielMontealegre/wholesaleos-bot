@@ -1,7 +1,12 @@
 # Backlog
 
-569h IN PROGRESS (2026-12-01 UTC), optional Money disclosure already approved
-by #586 answer7298478954. Current strict v3 DTO -> native inline disclosure:
+569h [#590](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/590)
+RELEASEDab9a20b7505536cab57623bf9d39426c956de078 (2026-12-01 UTC), optional
+Money disclosure approved by #586 answer7298478954. Head920612971c85df864a4aba7711b13f55ea3a6de8
+first hosted46576276237 PASS375/0/0; local56704 PASS375/0/0, both terminal.
+Automatic8186637870 SUCCESS; publichealth200/exact dashboard/app/sheet11/style20
+PASS. Exacthead/currentbase13f2e36/CLEAN/MERGEABLE/allSUCCESS before own merge.
+Current strict v3 DTO -> native inline disclosure:
 verified sourced contract, existing reported profit/flags and explicit missing
 commitment/complete costs, conflict/invalid/hidden/unbound. Original reported
 snapshot amounts and old DTO behavior retained. No calculator, source writer,
@@ -11,10 +16,18 @@ Visual review found legacy spread wording contradicted verified contract price;
 new wording narrows the missing items only for verified-contract rows, with a
 new assertion; final focused UI PASS at all three sizes; final images inspected
 under docs/screens/2026-12-01-v3-money-evidence. First full local56704
-PASS375/0/0, terminal, retained569h-local-suite.log; first hosted gate pending.
+PASS375/0/0, terminal, retained569h-local-suite.log; first hosted gate passed.
 No local full retry/skip/waiver. No existing assertion
 changed. Full569 NOT DONE;570/B28-B35 downstream. No private production reads,
 real imports/provider/outreach/business actions or manual Railway.
+This docs-only release record reuses completed local proof, with its own hosted
+gate required. 569i BLOCKED on separately reviewed Copy text/local email draft
+contract [#591](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/591).
+V3 possible contacts are not recipient authority; no typed draft source exists.
+Recommend a bounded operator-authored volatile composer first; the architect must
+specify recipient/content/currentness controls before any channel activation.
+Own question is not approval; no new channel implementation until compatible
+bounded answer. Full569 NOT DONE;570/B28-B35 still downstream.
 
 569g [#588](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/588)
 RELEASED8fe6910f45e8797249af6de7316743342cee56a3 (2026-12-01 UTC), approved

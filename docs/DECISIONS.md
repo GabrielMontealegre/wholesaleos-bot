@@ -1,5 +1,31 @@
 # Decisions
 
+VERIFIED 2026-12-01 UTC:569h590 RELEASEDab9a20b7505536cab57623bf9d39426c956de078.
+Exacthead920612971c85df864a4aba7711b13f55ea3a6de8 first hosted46576276237
+PASS375/0/0/watch2001TERMINALSUCCESS; local56704PASS375/0/0TERMINALSUCCESS.
+Auto8186637870SUCCESS/wait33998TERMINALSUCCESS; publichealth200/exact dashboard/
+app/sheet11/style20PASS, auth_controls_checked=false. Exacthead/currentbase13f2e36/
+CLEAN/MERGEABLE/allSUCCESS checked before own merge. 10files148+/3-, scan0/diffclean.
+Three final synthetic masked1366/400/412 captures inspected; focused and full
+regressions PASS. No existing assertion change or full/hosted retry/skip/waiver.
+Visual-review wording fix narrows missing spread inputs only when contract price
+is verified; spread always null. No new calculator, authority/writer/channel.
+No private production API/UI/data/capture, real import/provider/outreach/business
+action or manual Railway. Full569 NOT DONE;570/B28-B35 remain downstream.
+
+Remaining channel mix BLOCKED on needs-architect591 (Codex question, not approval).
+Trace assistant-follow-up-v3 property fields/possible contacts: no typed draft
+body/subject/recipient-role authority exists. Legacy v1 text/email draft fields
+do not establish a v3 recipient. Existing lead-only Phone/Messages handoff proves
+only its exact current canonical phone under both existing permissions. Do not
+infer email authority or draft claims from names/quotes/stages/reported money.
+Requested ONE bounded prompt: recommended operator-authored volatile composer
+first, current bound recipient + explicit confirmation/300-char text cap, local
+Copy/client handoff only; architect must specify exact email role/permission
+authority or defer email. No implementation before compatible answer; all old
+channel/privacy/default-OFF/writer boundaries remain. This docs-only release
+record reuses completed local evidence and requires its own hosted gate.
+
 ASSUMED / APPROVED 2026-12-01 UTC:569h is the optional read-only Money
 disclosure permitted by already read #586 answer7298478954. No new authority
 contract requested. Trace: original immutable snapshot money + current exact
