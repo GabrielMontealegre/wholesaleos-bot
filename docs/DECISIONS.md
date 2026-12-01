@@ -1,5 +1,20 @@
 # Decisions
 
+VERIFIED 2026-12-01 UTC:569g588 RELEASED8fe6910f45e8797249af6de7316743342cee56a3.
+Exacthead824b55aab05b9365c0efd63c3a5de13c8644aec3 first hosted46566012463
+PASS374/0/0/watch38428TERMINALSUCCESS; local31230PASS374/0/0TERMINALSUCCESS.
+Auto8185358798SUCCESS/wait98187TERMINALSUCCESS; publichealth200/exact dashboard/
+app/reader5PASS, auth_controls_checked=false. Exacthead/currentbase2fe8158/CLEAN/
+MERGEABLE/allSUCCESS before own merge. 9files302+/3-, staged scan0/diffclean.
+No unchanged full/hosted retry, skip, waiver or existing assertion change.
+No visual surface added; existing three-size contact/follow-up UI passed in full.
+No private production read/login/UI, real import/provider/business/outreach action
+or manual Railway. Full569 NOT DONE; spread remains null, unsupported channels
+OFF, cost basis/buyer commitment missing. Optional Money UI remains a bounded
+follow-up under the already read586 answer; no new evidence writer is authorized.
+Answered586 closed with Codex release evidence, not a new architect answer.
+This docs-only record reuses local proof and needs its own exact-head hosted gate.
+
 ASSUMED / APPROVED 2026-12-01 UTC: #586 architect answer7298478954
 (created/updated02:19:09Z) approves569g read-only money evidence. AGENTS3:
 deliver the pure projection plus existing signed-v3 GET and strict optional DTO

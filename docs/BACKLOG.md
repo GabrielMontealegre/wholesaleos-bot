@@ -1,6 +1,11 @@
 # Backlog
 
-569g IN PROGRESS (2026-12-01 UTC), approved #586 answer7298478954.
+569g [#588](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/588)
+RELEASED8fe6910f45e8797249af6de7316743342cee56a3 (2026-12-01 UTC), approved
+#586 answer7298478954. Head824b55aab05b9365c0efd63c3a5de13c8644aec3 first
+hosted46566012463 PASS374/0/0; local31230 PASS374/0/0, both terminal.
+Automatic8185358798 SUCCESS; publichealth200/exact dashboard/app/reader5 PASS.
+Exact head/currentbase2fe8158/CLEAN/MERGEABLE/allSUCCESS before own merge.
 Read-only money evidence: pure projection, existing signed-v3 GET adapter and
 strict additive browser reader; optional Money UI omitted. Current raw reviewed
 contract source may prove contract price; buyer commitment and complete reviewed
@@ -10,7 +15,11 @@ activation. Old v3 DTO compatibility retained. Pure and initial actual-route
 focused tests passed; expanded adapter test terminal output was lost during
 context compaction and is not counted as a pass. First full local31230 now
 PASS374/0/0 (including expanded adapter and three-size UI regressions), terminal;
-retained569g-local-suite.log. First exact-head hosted gate still pending.
+retained569g-local-suite.log. No full/hosted retry, skip, waiver or existing
+assertion change. Answered586 closed with verified Codex release evidence, not
+a new architect answer. This docs-only record reuses completed local proof and
+requires its own exact-head hosted gate. Next569h: bounded optional Money
+disclosure under the existing586 approval; do not invent verified missing values.
 Full569 NOT DONE;570/B28-B35 remain downstream. No private production reads,
 real imports, outreach, paid provider or manual Railway operations.
 
