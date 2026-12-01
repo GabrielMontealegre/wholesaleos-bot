@@ -1,5 +1,40 @@
 # Backlog
 
+VERIFIED RECOVERY 2026-12-01 UTC: docs-only598 merge164db6c passed hosted378/0/0,
+but auto wait96596 exceeded15minutes. Deployment success/cause unverified; no
+retry/manual Railway. Publichealth200/staticPASS was not commit proof because
+docs changed no served assets. AGENTS7 docs-only rollback601 MERGED
+51911b4e32a6a9770726c7ddd047c204b5fa49ed, head2eb2f8688a9085cf0c1ac71bd4ad4f211b22da7d;
+first hosted46734099871PASS378/0/0/watch91838TERMINALSUCCESS;
+auto8207629863SUCCESS/wait91900TERMINALSUCCESS/publichealth200/exact dashboard/
+app/sheet13/reader6/style22PASS,auth_controls_checked=false. Exacthead/currentbase
+164db6c/CLEAN/MERGEABLE/allSUCCESS before own merge. Tree equals verified runtime
+320cf4ceaa350303383447ba2afd8ad851cf422a; only docs reverted, runtime intact.
+Recovery600 closed with evidence, not architect approval. This corrected docs
+record starts from recovered main and requires its own first hosted gate.
+
+569j [#596](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/596)
+RELEASED320cf4ceaa350303383447ba2afd8ad851cf422a, head9cfa3185a16c24812b788bc746c1fb5473325f4b,
+approved594answer7320752758. First hosted46721775626PASS378/0/0/watch62539terminal;
+auto8206190813SUCCESS/wait6920terminal/publichealth200/exactstaticPASS.
+Exacthead/currentbase54e892f/CLEAN/MERGEABLE/allSUCCESS beforeownmerge;
+17files197+/7-,scan0/diffclean. Optional exact source-bound reported roles and
+buyer attribution only; old DTO compatible, future/conflict warnings/name
+withholding, scalar amount retained. No recipient/readiness/commitment/money/
+ranking/send authority. Six final masked synthetic1366/400/412 captures inspected.
+First local32080FAILED377/1/0 total378 shared-dashboard-login42:144 assertionfalse/
+markupDifferencenull,causeunverified; retained569j-local-suite.log. New569j tests
+PASS. No local/failed-original rerun, auth assertion/timeout/fixture edit,
+environment/common-cause attribution, full/hosted retry/skip/waiver. D067a/user
+exact-head hosted gate applies; no private production API/UI/data/real imports/
+business/provider/outreach/manual Railway. Retained local proof reused for docs.
+
+Full569 NOT DONE;570/B28-B35 downstream. Next569k BLOCKED on #597 exact reported
+money-ordering/currentness/privacy contract. Own question is NOT approval;
+no ranking/test/runtime changes until compatible bounded answer. Email, verified
+money basis and canonical identity remain deferred. Historical preparation and
+594 blocked notes below are superseded only for the released569j slice.
+
 ACTIVE 2026-12-01 UTC:569j follows #594 architect answer7320752758
 (2026-12-01T18:19:14Z): optional source-bound reported people/roles and explicit
 buyer-number attribution only. Exact structural validation/strict reader;
