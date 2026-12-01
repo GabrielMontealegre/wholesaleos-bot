@@ -1,5 +1,22 @@
 # Backlog
 
+ACTIVE 2026-12-01 UTC:569j follows #594 architect answer7320752758
+(2026-12-01T18:19:14Z): optional source-bound reported people/roles and explicit
+buyer-number attribution only. Exact structural validation/strict reader;
+unknown, future-clock source and conflicting same-name roles remain visibly
+unconfirmed. Buyer attribution never becomes commitment, recipient or money
+authority. Old snapshots retain all existing behavior plus Roles not recorded /
+Buyer not named labels. No canonical join/backfill/refresh write/new send path.
+New unit invariance and actual-route1366/400/412 focused tests PASS; six masked
+synthetic screenshots inspected. First full local32080 FAILED377/1/0 total378:
+shared-dashboard-login.test.js42:144 assertionfalse, markupDifferencenull,
+cause unverified. Both new569j tests PASS. No local rerun/auth test edit or
+environment attribution. GitHub CI on the exact PR head remains the required
+gate (D067a/user order); first hosted gate pending, no red merge/waiver.
+Full569 NOT DONE;570/B28-B35 downstream. Email, money-first
+sorting and verified complete money basis stay deferred. Older594 blocked notes
+below are superseded only for this bounded reported card slice.
+
 569i [#593](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/593)
 RELEASEDcd104fb5b28c7f5d0be36121d1493db122cce599 (2026-12-01 UTC), approved
 by #591 answer7314058665. Exacthead5f92bbfc0216dc16be453230d0c88c92c8ab37bc;

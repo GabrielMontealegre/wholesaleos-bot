@@ -61,7 +61,7 @@ function validate(snapshot, options) {
   for (const buyer of snapshot.buyers) if (Object.hasOwn(buyer, 'last_reply_at')) timestamp(buyer.last_reply_at, exported);
   const refs = new Set(), propertySources = new Set(), eventIds = new Set(), eventSources = new Set();
   for (const property of list(snapshot.properties, 1000)) {
-    record(property, ['canonical_ref', 'source_refs', 'label', 'market', 'owner', 'contacts', 'deadline', 'money'], ['canonical_ref', 'source_refs', 'label', 'market', 'owner', 'contacts', 'deadline', 'money', 'record_binding']);
+    record(property, ['canonical_ref', 'source_refs', 'label', 'market', 'owner', 'contacts', 'deadline', 'money'], ['canonical_ref', 'source_refs', 'label', 'market', 'owner', 'contacts', 'deadline', 'money', 'record_binding', 'people', 'buyer_number_attribution']);
     if (Object.hasOwn(property, 'record_binding')) {
       record(property.record_binding, ['record_ref', 'bound_at']);
       text(property.record_binding.record_ref, 128); timestamp(property.record_binding.bound_at);
@@ -98,6 +98,21 @@ function validate(snapshot, options) {
     }
     record(property.money, ['asking', 'our_last_offer', 'buyer_number', 'closing_costs']);
     for (const value of Object.values(property.money)) if (value !== null && (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER)) invalid();
+    const people = Object.hasOwn(property, 'people') ? list(property.people, 20) : [], personRefs = new Set();
+    const sourceIndex = value => Number.isSafeInteger(value) && value >= 0 && value < sources.length;
+    for (const person of people) {
+      record(person, ['person_ref', 'display', 'role', 'role_source_ref', 'role_evidence']);
+      text(person.person_ref, 64); text(person.display, 200);
+      if (personRefs.has(person.person_ref) || !['seller', 'owner_heir', 'seller_agent', 'listing_agent', 'buyer', 'buyer_agent', 'title', 'partner', 'unknown'].includes(person.role)) invalid();
+      personRefs.add(person.person_ref);
+      if (!(person.role === 'unknown' && person.role_source_ref === null) && !sourceIndex(person.role_source_ref)) invalid();
+      if (!(person.role === 'unknown' && person.role_evidence === '')) text(person.role_evidence, 1000);
+    }
+    if (Object.hasOwn(property, 'buyer_number_attribution')) {
+      const attribution = property.buyer_number_attribution;
+      record(attribution, ['person_ref', 'source_ref', 'evidence']); text(attribution.person_ref, 64); text(attribution.evidence, 1000);
+      if (property.money.buyer_number === null || !sourceIndex(attribution.source_ref) || !people.some(person => person.person_ref === attribution.person_ref && person.role === 'buyer')) invalid();
+    }
   }
   for (const event of list(snapshot.touches, 10000)) {
     record(event, ['event_id', 'canonical_ref', 'channel', 'direction', 'at', 'kind', 'speaker_role', 'source'], ['event_id', 'canonical_ref', 'channel', 'direction', 'at', 'kind', 'speaker_role', 'source', 'quote']);

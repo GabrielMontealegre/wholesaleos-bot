@@ -51,12 +51,24 @@
     exact(dto,['source_kind','exported_at','rows','unlinked_events','snapshot_id']);
     var refs=new Set(),coordinates=new Set(),properties=list(source.properties,1000);
     properties.forEach(function(p){
-      exact(p,['canonical_ref','source_refs','label','market','owner','contacts','deadline','money'].concat(Object.hasOwn(p,'record_binding')?['record_binding']:[]));id(p.canonical_ref);if(refs.has(p.canonical_ref))invalid();refs.add(p.canonical_ref);text(p.label,300);text(p.market,300,true);
+      exact(p,['canonical_ref','source_refs','label','market','owner','contacts','deadline','money'].concat(['record_binding','people','buyer_number_attribution'].filter(function(k){return Object.hasOwn(p,k);})));id(p.canonical_ref);if(refs.has(p.canonical_ref))invalid();refs.add(p.canonical_ref);text(p.label,300);text(p.market,300,true);
       if(Object.hasOwn(p,'record_binding')){exact(p.record_binding,['record_ref','bound_at']);text(p.record_binding.record_ref,128);time(p.record_binding.bound_at);}
       list(p.source_refs,100).forEach(function(s){exact(s,['file','row','captured_at','kind']);file(s.file);text(s.row,128);text(s.kind,80);if(time(s.captured_at)>time(source.exported_at)||time(s.captured_at)>clock+300000)invalid();var key=JSON.stringify([s.file,s.row]);if(coordinates.has(key))invalid();coordinates.add(key);});
       exact(p.owner,['display','deceased','kind']);text(p.owner.display,200,true);text(p.owner.kind,80);if(typeof p.owner.deceased!=='boolean')invalid();
       list(p.contacts,100).forEach(function(c){exact(c,['route','value','source_ref','status','dnc']);if(!['phone','email'].includes(c.route)||c.status!=='possible'||!['yes','no','unknown'].includes(c.dnc))invalid();text(c.value,320,true);if(c.source_ref!==null&&(!Number.isSafeInteger(c.source_ref)||c.source_ref<0||c.source_ref>=p.source_refs.length)||c.value!==null&&c.source_ref===null)invalid();});
       exact(p.money,['asking','our_last_offer','buyer_number','closing_costs']);Object.values(p.money).forEach(function(n){if(n!==null&&(typeof n!=='number'||!Number.isFinite(n)||n<0||n>Number.MAX_SAFE_INTEGER))invalid();});
+      var people=Object.hasOwn(p,'people')?list(p.people,20):[],personRefs=new Set();
+      function sourceIndex(value){return Number.isSafeInteger(value)&&value>=0&&value<p.source_refs.length;}
+      people.forEach(function(person){
+        exact(person,['person_ref','display','role','role_source_ref','role_evidence']);text(person.person_ref,64);text(person.display,200);
+        if(personRefs.has(person.person_ref)||!['seller','owner_heir','seller_agent','listing_agent','buyer','buyer_agent','title','partner','unknown'].includes(person.role))invalid();personRefs.add(person.person_ref);
+        if(!(person.role==='unknown'&&person.role_source_ref===null)&&!sourceIndex(person.role_source_ref))invalid();
+        if(!(person.role==='unknown'&&person.role_evidence===''))text(person.role_evidence,1000);
+      });
+      if(Object.hasOwn(p,'buyer_number_attribution')){var attribution=p.buyer_number_attribution;
+        exact(attribution,['person_ref','source_ref','evidence']);text(attribution.person_ref,64);text(attribution.evidence,1000);
+        if(p.money.buyer_number===null||!sourceIndex(attribution.source_ref)||!people.some(function(person){return person.person_ref===attribution.person_ref&&person.role==='buyer';}))invalid();
+      }
       if(p.deadline!==null){
         exact(p.deadline,['kind','value','source_ref','evidence','resolver_state'].concat(Object.hasOwn(p.deadline,'raw_proof')?['raw_proof']:[]));text(p.deadline.kind,80);text(p.deadline.value,80);text(p.deadline.evidence,4000,true);text(p.deadline.resolver_state,80);
         if(Object.hasOwn(p.deadline,'raw_proof')){var proof=p.deadline.raw_proof;
