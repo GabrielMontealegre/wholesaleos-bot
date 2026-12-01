@@ -1,5 +1,17 @@
 # Decisions
 
+APPROVED / ASSUMED 2026-12-01 UTC: 569i follows #591 architect answer7314058665
+(2026-12-01T14:19:15Z): operator-authored volatile Copy only; email stays OFF.
+Reuse the existing signed GET handoffForRow projection and strict reader, with
+current client eligibility checked again on Copy. Copy makes no server call and
+does not claim unseen server-state verification. A refresh/redraw clears text
+and confirmation; no receipt, server, localStorage or sessionStorage draft.
+The displayed recipient is masked to its last four digits. Explicit own-phone
+confirmation and 1-300 code points required; whitespace-only text is refused.
+No prefill, generated/imported/template text, email parsing, tap/outcome record,
+send/provider, or changes to D-018/readiness/default-OFF writer authority.
+Full569 remains incomplete; downstream570/B28-B35 waits for its reviewed scope.
+
 VERIFIED 2026-12-01 UTC:569h590 RELEASEDab9a20b7505536cab57623bf9d39426c956de078.
 Exacthead920612971c85df864a4aba7711b13f55ea3a6de8 first hosted46576276237
 PASS375/0/0/watch2001TERMINALSUCCESS; local56704PASS375/0/0TERMINALSUCCESS.

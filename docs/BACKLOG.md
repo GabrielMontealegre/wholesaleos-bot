@@ -1,5 +1,17 @@
 # Backlog
 
+ACTIVE 2026-12-01 UTC: 569i approved by #591 answer7314058665.
+Implement only an operator-authored volatile Copy composer on currently eligible
+bound v3 leads. Require masked-recipient own-phone confirmation, 300-code-point
+cap, and repeat current client eligibility check on Copy. Refresh/redraw clears
+text and confirmation. Clipboard only: no network/storage/tap/send/outcome.
+Email stays OFF with an unavailable label; no recipient or email parsing.
+Focused actual-route1366/400/412 coverage and masked captures inspected.
+First full local suite50607 PASS376/0/0, terminal; retained569i-local-suite.log.
+First hosted exact-head gate and automatic/public-only verification required.
+Full569 NOT DONE;570/B28-B35 remain downstream. Older591 blocked notes below
+are superseded only for this narrowed Copy scope by the architect answer.
+
 569h [#590](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/590)
 RELEASEDab9a20b7505536cab57623bf9d39426c956de078 (2026-12-01 UTC), optional
 Money disclosure approved by #586 answer7298478954. Head920612971c85df864a4aba7711b13f55ea3a6de8

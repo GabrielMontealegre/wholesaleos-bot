@@ -39,6 +39,31 @@
     var checks=new Set(),markVersions=new Map(),drawer=null,buyerDrawer=null,query='',reading=false,controllers=new Set(),viewerScope=null;
     var answerRows=new Map(),notes=new Map(),answerReady=false,answerBusy=false,answerUnknown=false,answerMessage='',deskTab='desk';
     function currentHandoff(key){if(!active||reading||busy||answerBusy||!host.isConnected||!view?.follow_up_v3)return null;var rows=view.follow_up_v3.rows.filter(function(row){return row.canonical_ref===key;});if(rows.length!==1||!rows[0].local_handoff)return null;return {receipt_id:view.receipt_id,row_key:key,record_ref:rows[0].property.record_binding.record_ref,number:rows[0].local_handoff.number,scope:viewerScope};}
+    function currentCopyTarget(key){
+      var target=currentHandoff(key);if(!target||handoff.busy()||handoff.pending())return null;
+      var row=view.follow_up_v3.rows.find(function(r){return r.canonical_ref===key;}),r=row.contact_readiness;
+      if(['refusal_reported','do_not_contact'].includes(row.status)||row.refusal||r?.state!=='ready_to_reach_out'||r.record?.kind!=='lead'||r.record.record_ref!==target.record_ref||r.best_route?.kind!=='phone'||r.best_route.value!==target.number)return null;
+      return Object.assign({row:row,readiness:r},target);
+    }
+    function bindOwnerComposers(){
+      host.querySelectorAll('[data-owner-composer]').forEach(function(form){
+        var key=form.dataset.ownerComposer,target=currentCopyTarget(key),epoch=ticket,text=form.querySelector('textarea'),confirm=form.querySelector('input'),counter=form.querySelector('output'),copy=form.querySelector('button'),copying=false;
+        function current(){var next=currentCopyTarget(key);return alive(epoch)&&host.contains(form)&&target&&next&&['receipt_id','row_key','record_ref','number','scope','row','readiness'].every(function(k){return target[k]===next[k];});}
+        function update(){
+          var valid=current(),count=Array.from(text.value).length;counter.textContent=count+' / 300';
+          if(!valid){confirm.checked=false;text.value='';counter.textContent='0 / 300';form.hidden=true;}
+          copy.disabled=!valid||copying||!confirm.checked||!text.value.trim()||count>300;
+        }
+        text.addEventListener('input',update);confirm.addEventListener('change',update);
+        copy.addEventListener('click',async function(){
+          update();if(copy.disabled)return;var value=text.value;copying=true;update();
+          try{if(typeof root.navigator.clipboard?.writeText!=='function')throw Error();await root.navigator.clipboard.writeText(value);if(current())status('Text copied. Nothing was sent.');}
+          catch(_){if(current())status('Text could not be copied. Nothing was sent.');}
+          finally{copying=false;update();}
+        });
+        update();
+      });
+    }
     var handoff=createHandoff({current:currentHandoff,message:status,changed:draw,refresh:refresh,unauthorized:function(){view=null;viewerScope=null;canImport=false;draw();options.onUnauthorized();},open:options.openLocalHandoff||function(href){root.location.assign(href);}});
     rejection.version_invalid='This file uses a different version. Ask for a supported assistant file.';
     rejection.schema_invalid='Choose an assistant snapshot file.';
@@ -70,6 +95,7 @@
       host.querySelector('#assistant-recorded-open').addEventListener('click',function(){if(typeof options.onRecordedWork==='function')options.onRecordedWork();});
       host.querySelectorAll('[data-assistant-deal]').forEach(function(b){b.addEventListener('click',function(){detail(b.dataset.assistantDeal);});});
       var reviewReceipt=view&&view.receipt_id;
+      bindOwnerComposers();
       var retry=host.querySelector('#assistant-handoff-retry');if(retry)retry.addEventListener('click',handoff.retry);
       host.querySelectorAll('[data-owner-handoff]').forEach(function(button){var key=button.dataset.ownerHandoff,channel=button.dataset.channel;button.addEventListener('click',function(){
         var target=currentHandoff(key);if(!target||view.receipt_id!==reviewReceipt||!host.contains(button)||button.dataset.ownerHandoff!==key||button.dataset.channel!==channel||handoff.busy()||handoff.pending()||!['call','text'].includes(channel))return;
@@ -154,6 +180,8 @@
           '<button class="ws-button" type="button" data-owner-review="'+c.escape(row.canonical_ref)+'">'+c.icon('list-checks')+'<span>Review reported sources</span></button>'+
           (row.contact_readiness?.record&&['lead','deal'].includes(row.contact_readiness.record.kind)?'<a class="ws-button" href="'+c.escape(root.WOSWorkspaceNavigation.recordHref(row.contact_readiness.record.record_ref))+'">'+c.icon('arrow-up-right')+'<span>'+(row.contact_readiness.record.kind==='lead'?'Open lead':'Open record')+'</span></a>':'')+
           (row.local_handoff?'<div class="ws-assistant-text-actions">'+['call','text'].map(function(channel){return '<button type="button" class="ws-button" data-owner-handoff="'+c.escape(row.canonical_ref)+'" data-channel="'+channel+'">'+c.icon(channel==='call'?'arrow-up-right':'message-circle')+'<span>'+(channel==='call'?'Open in Phone':'Open in Messages')+'</span></button>';}).join('')+'</div>':'')+
+          (currentCopyTarget(row.canonical_ref)?'<div class="ws-owner-composer" data-owner-composer="'+c.escape(row.canonical_ref)+'"><label><span>Text for your phone</span><textarea rows="3" autocomplete="off" spellcheck="false" aria-label="Text for your phone"></textarea></label><output aria-live="polite">0 / 300</output><p data-copy-recipient>Phone ending in '+c.escape(row.local_handoff.number.slice(-4))+'</p><label class="ws-assistant-check"><input type="checkbox"><span>I\'m sending this from my own phone to the number shown.</span></label><button type="button" class="ws-button" disabled>'+c.icon('copy')+'<span>Copy text</span></button></div>':'')+
+          '<p class="ws-muted">Email draft - not available yet (no confirmed email route)</p>'+
           (p.owner.deceased?'<p>Owner reported deceased - find the heirs.</p>':'')+
           '<p>Next: '+c.escape(step(row))+'</p><p>Contact readiness: '+c.escape(readinessLabel(row))+'</p>'+
           (row.contact_readiness?.best_route?'<p>Current sourced route: '+c.escape(row.contact_readiness.best_route.value)+'</p><small>'+c.escape(row.contact_readiness.best_route.source_url)+' · '+c.escape(row.contact_readiness.best_route.captured_at?ownerTime(row.contact_readiness.best_route.captured_at):'Capture time not reported')+'</small>':'')+
