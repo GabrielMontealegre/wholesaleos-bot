@@ -1,5 +1,49 @@
 # Decisions
 
+ASSUMED / APPROVED 2026-12-01 UTC: #586 architect answer7298478954
+(created/updated02:19:09Z) approves569g read-only money evidence. AGENTS3:
+deliver the pure projection plus existing signed-v3 GET and strict optional DTO
+reader in one bounded PR; omit optional Money UI. No upload/schema/writer or
+channel activation, new net calculator, ranking/readiness/offer inputs. Full569
+is not complete; v3 spread remains null in every state.
+
+Trace: immutable actor snapshot receipt/original property.money -> exact569e
+public record reference/current unique canonical record -> raw reviewed-deals
+facts_updated history and contract_verified status review -> money projection
+-> signed assistant snapshot GET -> strict assistant-follow-up-reader (cache5).
+Stored scalar/field_provenance copies never prove/veto current raw contract price.
+All five existing review checks, review evidence URL and source-backed update
+are required; capture/update must precede review. New unreviewed evidence withholds;
+same-current conflicting source values conflict. No name/address inference.
+Contact-readiness.record supplies exact identity only, never phone/state gating
+for money. Existing canonical/JV visibility and exact own admin capability apply.
+
+ASSUMED: pipeline-money/report-review have no individually reviewed complete
+cost-component ledger. Reported totals/configured defaults and whole-report review
+cannot establish it: cost_basis stays missing/costs_reviewed_components_missing.
+Buyer stages, EMD, ceilings and reported buyer_price never prove commitment:
+buyer_commitment_price always missing/no_verified_buyer_commitment_source.
+No fabricated completeness policy or new canonical evidence writer is introduced.
+
+Trace: pipeline-reports exact deal+buyer -> reviewed-deals.evaluate -> existing
+match-profit.forMatch. Pass through existing our_net range, convert dollars to
+whole USD cents only, preserve reported_only/buyer_confirmed/POF/cost-basis/
+estimate/missing flags and label Estimated profit - reported, not verified.
+Multiple current reports conflict; hidden/wrong actor gets no amounts; stale/
+forged/unbound gets only receipt-scoped reported snapshot values. Unsupported
+currency, negative/subcent/unsafe/future values invalid; zero prices missing,
+explicit sourced cost zero allowed. No estimated_spread fallback or verified net.
+
+Existing assertions unchanged. New pure focused test and initial actual signed
+GET/reader focused test passed. Expanded existing-calculator adapter focused
+terminal output was unavailable after context compaction; no pass is inferred
+and no unchanged focused retry performed. No node processes remain from it.
+First full local31230 PASS374/0/0, terminal, retained569g-local-suite.log; it
+includes the expanded adapter test and old three-size UI regressions. No local
+full retry, skip or assertion change. First exact-head hosted gate pending. No new visual
+surface/assets; unchanged three-size readiness/handoff UI tests remain in suite.
+No private production content, real imports/provider/outreach/business execution.
+
 VERIFIED 2026-11-30 UTC:569f585 RELEASEDcafa6b9bbcb7e82b676ae601788885384d545041.
 Reviewed headbf61a0e7ffbd5e1408e23cd9f6c5f8b4cc5124a2 first hosted46531248109
 PASS372/0/0/watch88884TERMINALSUCCESS; local96237PASS372/0/0TERMINALSUCCESS.
