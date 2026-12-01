@@ -5,6 +5,7 @@ const { appendSnapshot, latestSnapshot, requestReceiptId, MAX_BYTES } = require(
 const { projectFollowUpV3 } = require('./assistant-follow-up-v3');
 const { projectContactReadiness } = require('./assistant-contact-readiness');
 const { handoffForRow } = require('./assistant-contact-handoff');
+const { projectRows: projectMoneyRows } = require('./assistant-money-view');
 const CODES = new Set(['fields_invalid', 'field_invalid', 'id_invalid', 'date_invalid', 'clock_invalid', 'money_invalid',
   'source_file_invalid', 'source_url_invalid', 'schema_invalid', 'version_invalid', 'generated_at_invalid', 'duplicate_id',
   'reference_invalid', 'array_invalid', 'rank_invalid', 'file_invalid', 'file_too_large', 'store_invalid', 'actor_required', 'filename_invalid', 'request_invalid', 'request_conflict']);
@@ -68,6 +69,8 @@ function registerAssistantSnapshotRoutes(app, { db, requireAdmin, requireV3Admin
           const actor=(store.users||[]).filter(user=>user&&user.id===req.currentUser?.id&&user.role==='admin');
           return {...current,local_handoff:actor.length===1?handoffForRow(current,store):null};
         });
+        const money=projectMoneyRows(followUp.rows,store,{now:at,receipt:latest,operatorId:req.currentUser?.id,canReadMoney:signed});
+        followUp.rows=followUp.rows.map((row,index)=>({...row,money_evidence:money[index]}));
         latest = { ...latest, snapshot:{...latest.snapshot,properties:followUp.rows.map(row=>row.property)} };
       }
       res.json({ ok: true, latest, now:at, follow_up_v3:followUp, v3_requires_signed_session:withheld,

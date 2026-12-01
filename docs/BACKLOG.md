@@ -1,5 +1,19 @@
 # Backlog
 
+569g IN PROGRESS (2026-12-01 UTC), approved #586 answer7298478954.
+Read-only money evidence: pure projection, existing signed-v3 GET adapter and
+strict additive browser reader; optional Money UI omitted. Current raw reviewed
+contract source may prove contract price; buyer commitment and complete reviewed
+cost basis remain missing. Existing exact-pair match-profit is reported only.
+Original snapshot amounts remain reported; spread always null, no writer/channel
+activation. Old v3 DTO compatibility retained. Pure and initial actual-route
+focused tests passed; expanded adapter test terminal output was lost during
+context compaction and is not counted as a pass. First full local31230 now
+PASS374/0/0 (including expanded adapter and three-size UI regressions), terminal;
+retained569g-local-suite.log. First exact-head hosted gate still pending.
+Full569 NOT DONE;570/B28-B35 remain downstream. No private production reads,
+real imports, outreach, paid provider or manual Railway operations.
+
 ## Owner Priority569 (2026-11-29): Deal Desk First
 
 569f [#585](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/585)
@@ -20,11 +34,12 @@ assertion changed, full/hosted retries, waiver or local environment workaround.
 No production data/import/provider/business execution/manual Railway. Full569 NOT
 DONE: contract basis remains separate; spread null;570/B28-B35 downstream.
 Answered #583 closed with verified Codex release evidence, not an architect answer.
-569g BLOCKED on separately reviewed money-evidence contract
+Historical569g BLOCKED on separately reviewed money-evidence contract
 [#586](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/586).
 Current reported asking/offer/buyer/cost values and record binding do not prove
 contract price, committed buyer price or complete reviewed cost basis. No new
 money/channel implementation until a genuinely compatible bounded answer.
+Superseded for the bounded read-only slice by #586 answer7298478954 above.
 This docs-only record reuses completed local evidence; its own hosted gate required.
 
 569e [#582](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/582)

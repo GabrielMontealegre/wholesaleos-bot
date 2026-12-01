@@ -9,6 +9,39 @@
   function plain(value){var nodes=0;function visit(v,depth){if(++nodes>200000||depth>24)invalid();if(v===null||['string','boolean'].includes(typeof v)||typeof v==='number'&&Number.isFinite(v))return;if(!v||typeof v!=='object'||![Object.prototype,Array.prototype,null].includes(Object.getPrototypeOf(v)))invalid();Reflect.ownKeys(v).forEach(function(key){var d=Object.getOwnPropertyDescriptor(v,key);if(typeof key!=='string'||!Object.hasOwn(d,'value'))invalid();visit(d.value,depth+1);});}visit(value,0);}
   function file(value){if(typeof value!=='string'||value.length>200||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(value)||value.includes('..')||value.split('/').some(function(part){return !part;}))invalid();}
   function equal(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+  function moneyEvidence(m,row,receipt,clock){
+    exact(m,['visible','contract_price','buyer_commitment_price','cost_basis','estimated_profit','reported','missing_reasons']);
+    if(typeof m.visible!=='boolean')invalid();
+    var reasons=['not_visible','binding_required','no_verified_buyer_commitment_source','costs_reviewed_components_missing','contract_review_required','contract_price_source_missing','contract_price_future_capture','contract_price_review_required','contract_price_conflict','contract_price_invalid','contract_price_missing','estimated_profit_multiple_reports','estimated_profit_source_missing'];
+    list(m.missing_reasons,20).forEach(function(r){if(!reasons.includes(r))invalid();});
+    var fields=['contract_price','buyer_commitment_price','cost_basis','estimated_profit'];
+    if(!m.visible){if(m.reported!==null||fields.some(function(k){return m[k]!==null;})||!equal(m.missing_reasons,['not_visible']))invalid();return;}
+    if(m.reported===null)invalid();exact(m.reported,['asking','our_last_offer','buyer_number','closing_costs']);
+    function check(v,kind){
+      exact(v,['status','amount_cents','currency','source_kind','source_ref','captured_at','reviewed_at','origin'].concat(kind==='estimated_profit'?['label','flags']:[]));
+      if(!['verified','reported','missing','conflict','invalid'].includes(v.status)||!['USD',null].includes(v.currency))invalid();
+      ['source_kind','source_ref','origin'].forEach(function(k){text(v[k],k==='source_ref'?2500:250,true);});
+      if(v.captured_at!==null)time(v.captured_at);if(v.reviewed_at!==null&&(time(v.reviewed_at)>clock||v.captured_at===null||time(v.reviewed_at)<time(v.captured_at)))invalid();
+      if(!['verified','reported'].includes(v.status)){if(v.amount_cents!==null)invalid();}
+      else {
+        if(v.currency!=='USD'||!v.source_kind||!v.source_ref||!v.origin||v.captured_at===null||time(v.captured_at)>clock)invalid();
+        if(kind==='estimated_profit'){exact(v.amount_cents,['low','high']);if(!Number.isSafeInteger(v.amount_cents.low)||!Number.isSafeInteger(v.amount_cents.high)||v.amount_cents.low<0||v.amount_cents.high<v.amount_cents.low)invalid();}
+        else if(!Number.isSafeInteger(v.amount_cents)||v.amount_cents<0||v.amount_cents===0&&kind!=='closing_costs')invalid();
+      }
+      if(kind==='buyer_commitment_price'||kind==='cost_basis'){if(v.status!=='missing'||v.amount_cents!==null||v.source_ref!==null)invalid();}
+      if(kind==='contract_price'&&v.status==='reported')invalid();
+      if(kind==='contract_price'&&v.status==='verified'){if(row.contact_readiness?.record?.kind!=='deal'||v.source_kind!=='operator_submitted_source'||!/^reviewed_deals\.history\.changes\.contract_price:\d+$/.test(v.origin)||v.reviewed_at===null)invalid();var u=new URL(v.source_ref);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)invalid();}
+      if(kind==='estimated_profit'){
+        if(v.status==='verified'||v.label!=='Estimated profit - reported, not verified')invalid();
+        if(v.flags!==null){exact(v.flags,['reported_only','buyer_confirmed','proof_of_funds','costs_basis','estimate_label','missing']);if(v.flags.reported_only!==true||v.flags.buyer_confirmed!==false||v.flags.proof_of_funds!=='Not established'||![null,'reported_total','configured_estimate','not_recorded'].includes(v.flags.costs_basis))invalid();text(v.flags.estimate_label,300,true);list(v.flags.missing,10).forEach(function(k){text(k,80);});}
+        if(v.status==='reported'&&(row.contact_readiness?.record?.kind!=='deal'||v.flags===null||v.source_kind!=='derived_workflow'||!/^pipeline_report:[a-f0-9]{64}$/.test(v.source_ref)||v.origin!=='match_profit.our_net'))invalid();
+      }
+    }
+    Object.keys(m.reported).forEach(function(k){var v=m.reported[k];check(v,k);if(v.status==='verified')invalid();if(v.status==='reported'&&(v.source_kind!=='assistant_snapshot_import'||v.source_ref!=='receipt:'+receipt.id+'/row:'+row.canonical_ref||v.origin!=='assistant_snapshot.properties.money.'+k||v.captured_at!==receipt.snapshot.exported_at||typeof row.property.money[k]!=='number'||!/^\d+(?:\.\d{1,2})?$/.test(String(row.property.money[k]))||v.amount_cents!==Math.round(row.property.money[k]*100)))invalid();});
+    if(fields.every(function(k){return m[k]===null;})){if(!m.missing_reasons.includes('binding_required'))invalid();return;}
+    if(!row.property.record_binding||!row.contact_readiness?.record||fields.some(function(k){return m[k]===null;}))invalid();
+    fields.forEach(function(k){check(m[k],k);});
+  }
   function read(body,model){try{return build(body,model);}catch(_){invalid();}}
   function build(body,model){
     plain(body);
@@ -42,7 +75,7 @@
     });
     var rows=list(dto.rows,1000);if(rows.length!==properties.length)invalid();
     rows.forEach(function(row,index){
-      exact(row,['canonical_ref','property','status','cadence_status','deadline_resolution','due_at','outbound_step','refusal','contact_commands_allowed','deadline_requires_resolver','spread','spread_reason'].concat(Object.hasOwn(row,'contact_readiness')?['contact_readiness']:[],Object.hasOwn(row,'local_handoff')?['local_handoff']:[]));
+      exact(row,['canonical_ref','property','status','cadence_status','deadline_resolution','due_at','outbound_step','refusal','contact_commands_allowed','deadline_requires_resolver','spread','spread_reason'].concat(Object.hasOwn(row,'contact_readiness')?['contact_readiness']:[],Object.hasOwn(row,'local_handoff')?['local_handoff']:[],Object.hasOwn(row,'money_evidence')?['money_evidence']:[]));
       var p=properties[index];if(row.canonical_ref!==p.canonical_ref||!equal(row.property,p)||row.contact_commands_allowed!==false||row.spread!==null||row.deadline_requires_resolver!==(p.deadline!==null)||!Number.isSafeInteger(row.outbound_step)||row.outbound_step<0||row.outbound_step>10000)invalid();
       if(Object.hasOwn(row,'contact_readiness')){
         var r=row.contact_readiness;exact(r,['source_kind','state','binding_state','reason','best_route','record','cautions','contact_commands_allowed']);
@@ -62,6 +95,7 @@
         var h=row.local_handoff,r=row.contact_readiness;exact(h,['source_kind','number']);
         if(h.source_kind!=='derived_assistant_local_handoff'||typeof h.number!=='string'||!/^\+1\d{10}$/.test(h.number)||r?.state!=='ready_to_reach_out'||r.record?.kind!=='lead'||r.best_route?.kind!=='phone'||r.best_route.value!==h.number||row.refusal)invalid();
       }
+      if(Object.hasOwn(row,'money_evidence'))moneyEvidence(row.money_evidence,row,receipt,clock);
       var date=row.deadline_resolution,raw=p.deadline?.raw_proof;
       exact(date,['status','resolved_iso','past_due','reason','today','source','audit']);
       time(date.today+'T00:00:00Z');if(!['UNKNOWN','RESOLVED','AMBIGUOUS','INVALID'].includes(date.status)||typeof date.past_due!=='boolean')invalid();
