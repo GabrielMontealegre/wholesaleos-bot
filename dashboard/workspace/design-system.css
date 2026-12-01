@@ -381,3 +381,4 @@ h3 { font-size: var(--ws-type-base); line-height: 1.4; }
 .ws-money-evidence dd > span, .ws-money-evidence small { font-size: 14px; line-height: 1.5; }
 .ws-money-evidence dd > a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 480px) { .ws-owner-rows .ws-money-evidence .ws-follow-up-money { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .ws-owner-rows [data-reported-buyer-number] { grid-column: 1 / -1; } }

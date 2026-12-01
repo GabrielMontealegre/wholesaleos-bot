@@ -1,5 +1,32 @@
 # Decisions
 
+APPROVED / ASSUMED 2026-12-01 UTC:569j uses #594 answer7320752758.
+Optional exact property.people max20, local person_ref/display/approved role/
+role_source_ref/role_evidence; optional buyer_number_attribution requires a
+referenced reported buyer, present amount and sourced evidence. Money keeps its
+exact four fields. No cross-property/canonical identity or automatic joins.
+Unknown role allows null source and empty evidence, never inferred from any
+other field. Structural malformed/duplicate/wrong-origin tuples reject through
+the existing snapshot/reader paths with generic errors, not personal data.
+Existing source-time validation/tolerance unchanged; within-tolerance future
+source tuples get a display warning using injected GET clock. Same-name roles
+normalized for case/space conflict remain reported with warnings. Conservative
+buyer-name withholding also applies to future attribution sources or role
+conflicts; original scalar amount is retained, never zeroed. Attribution evidence
+uses the same1000-character bound as role evidence. No new freshness threshold.
+No contact/recipient/readiness/commitment/money/ranking/send authority follows
+from these fields. Invariance spies compare canonical brief, readiness, handoff,
+money DTO/spreadnull and row order with/without metadata, including restrictions.
+No new writer, backfill or migration. UI full-width attributed buyer source only
+below480px. Full569 remains NOT DONE; email/sort/verified basis stay deferred.
+
+569j first local pre-check32080 FAILED377/1/0 total378; retained569j-local-suite.log.
+shared-dashboard-login.test.js42:144 assertionfalse,markupDifferencenull; cause
+unverified. New reported-people unit/UI tests PASS. No unchanged local rerun,
+auth assertion/timeout/fixture edit, or speculative sandbox/common-cause claim.
+Per D067a and owner's explicit PR-head gate order, first hosted exact-head full
+suite decides; own merge requires every hosted gate green with no waiver.
+
 VERIFIED 2026-12-01 UTC:569i593 RELEASEDcd104fb5b28c7f5d0be36121d1493db122cce599.
 Exacthead5f92bbfc0216dc16be453230d0c88c92c8ab37bc first hosted46676001240
 PASS376/0/0/watch55518TERMINALSUCCESS; local50607PASS376/0/0TERMINALSUCCESS.
