@@ -1,16 +1,33 @@
 # Backlog
 
-ACTIVE 2026-12-01 UTC: 569i approved by #591 answer7314058665.
-Implement only an operator-authored volatile Copy composer on currently eligible
-bound v3 leads. Require masked-recipient own-phone confirmation, 300-code-point
-cap, and repeat current client eligibility check on Copy. Refresh/redraw clears
-text and confirmation. Clipboard only: no network/storage/tap/send/outcome.
-Email stays OFF with an unavailable label; no recipient or email parsing.
-Focused actual-route1366/400/412 coverage and masked captures inspected.
-First full local suite50607 PASS376/0/0, terminal; retained569i-local-suite.log.
-First hosted exact-head gate and automatic/public-only verification required.
-Full569 NOT DONE;570/B28-B35 remain downstream. Older591 blocked notes below
-are superseded only for this narrowed Copy scope by the architect answer.
+569i [#593](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/593)
+RELEASEDcd104fb5b28c7f5d0be36121d1493db122cce599 (2026-12-01 UTC), approved
+by #591 answer7314058665. Exacthead5f92bbfc0216dc16be453230d0c88c92c8ab37bc;
+first hosted46676001240 PASS376/0/0/watch55518TERMINALSUCCESS;
+first local50607 PASS376/0/0TERMINALSUCCESS, retained569i-local-suite.log.
+Auto8200303595 SUCCESS/wait59611TERMINALSUCCESS; publichealth200/exact dashboard/
+app/sheet12/style21 PASS, auth_controls_checked=false. Exacthead/currentbase66080d3/
+CLEAN/MERGEABLE/allSUCCESS verified before own merge. 10files177+/2-, scan0/diffclean.
+Operator-authored volatile Copy only for existing eligible bound leads, masked
+last4/explicit own-phone confirmation, live300-code-point cap, current client
+eligibility repeated at Copy. Refresh/redraw clears draft and confirmation.
+No prefill/generated/imported text, network/storage/server/tap/send/outcome.
+Email stays OFF with no control or route parsing. No unseen server-state claim.
+New actual-route1366/400/412 tests and masked captures inspected; negative
+authority/currentness/clipboard-failure/no-write spies PASS. Initial focused
+test syntax typo fixed before first full run; no existing assertions changed,
+no full/hosted retries/skips/waiver. No production private reads/UI, real imports,
+business/provider/outreach/manual Railway. This docs-only record reuses completed
+local proof and requires its own exact-head hosted gate.
+
+Full569 NOT DONE;570/B28-B35 remain downstream. Next569j BLOCKED on
+[#594](https://github.com/GabrielMontealegre/wholesaleos-bot/issues/594): one bounded
+source-bound reported card-role/buyer-attribution contract. Current owner.kind,
+possible contacts and scalar buyer_number do not prove a person's relationship
+or recipient/commitment authority. Own question is not approval; no569j schema,
+test or runtime edits before a compatible answer. Email remains deferred under
+#591; spread remains null and money/ranking authority is unchanged. Historical
+591 blocked notes below are superseded only for the narrowed released Copy scope.
 
 569h [#590](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/590)
 RELEASEDab9a20b7505536cab57623bf9d39426c956de078 (2026-12-01 UTC), optional
