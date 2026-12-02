@@ -21,7 +21,7 @@ assert.deepStrictEqual(Array.from(helperContext.commandBuyBoxesArray()), [], 'ar
 helperContext.APP.buyboxes = { box_1: { active: true } };
 assert.deepStrictEqual(Array.from(helperContext.commandBuyBoxesArray()), [], 'array helper should reject object payloads');
 
-const start = html.indexOf('function renderCommandBuyers');
+const start = html.indexOf('function buyerRecordVisibility');
 const end = html.indexOf('renderBuyers = renderCommandBuyers;', start);
 assert.ok(start >= 0 && end > start, 'renderCommandBuyers block should be found');
 

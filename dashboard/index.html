@@ -10664,6 +10664,7 @@ async function loadLeadsFromAPI() {
     if (buyersRes.ok) {
       const bdata = await buyersRes.json();
       const buyers = bdata.buyers || bdata || [];
+      APP._withheldTestBuyers = Number.isSafeInteger(bdata.withheld_test_records) && bdata.withheld_test_records >= 0 ? bdata.withheld_test_records : null;
       if (buyers.length > 0) {
         APP.buyers = buyers;
         save('buyers', APP.buyers);
@@ -16925,6 +16926,7 @@ async function loadLeadsFromAPI() {
     if (buyersRes.ok) {
       const bdata = await buyersRes.json();
       const buyers = bdata.buyers || bdata || [];
+      APP._withheldTestBuyers = Number.isSafeInteger(bdata.withheld_test_records) && bdata.withheld_test_records >= 0 ? bdata.withheld_test_records : null;
       if (buyers.length > 0) {
         APP.buyers = buyers;
         save('buyers', APP.buyers);
@@ -21237,6 +21239,7 @@ function loadMatchingData() {
     readAdminJsonOrEmpty('/api/buyboxes/recommendations', {recommendations:[]})
   ]).then(function(res){
     APP.buyers=res[0].buyers||res[0]||[];
+    APP._withheldTestBuyers=Number.isSafeInteger(res[0].withheld_test_records)&&res[0].withheld_test_records>=0?res[0].withheld_test_records:null;
     var ls=res[1].leads||res[1]||[];
     var buyboxPayload = res[2] && Object.prototype.hasOwnProperty.call(res[2], 'buyboxes') ? res[2].buyboxes : res[2];
     APP.buyboxes=Array.isArray(buyboxPayload)?buyboxPayload:[];
@@ -26488,8 +26491,30 @@ function buyerMatchesFilter(buyer, filter) {
   ].join(' ').toLowerCase();
   return text.indexOf(filter) >= 0;
 }
+function buyerRecordVisibility(rows) {
+  var flags=['test_data','synthetic','fixture'], visible=[], withheld=0;
+  function marked(row) {
+    var pending=[row],seen=new WeakSet();
+    while(pending.length){
+      var value=pending.pop();
+      if(!value||typeof value!=='object'||seen.has(value))continue;
+      seen.add(value);
+      var keys=Object.getOwnPropertyNames(value);
+      for(var i=0;i<keys.length;i++){
+        var d=Object.getOwnPropertyDescriptor(value,keys[i]);
+        if(!d||!Object.hasOwn(d,'value'))continue;
+        if(d.value===true&&(flags.includes(keys[i])||(value===row&&['test','synthetic_test_data'].includes(keys[i]))))return true;
+        if(d.value&&typeof d.value==='object')pending.push(d.value);
+      }
+    }
+    return false;
+  }
+  (Array.isArray(rows)?rows:[]).forEach(function(row){if(marked(row))withheld++;else visible.push(row);});
+  return {visible:visible,withheld_test_records:withheld};
+}
 function renderCommandBuyers(){
-  var buyers=APP.buyers||[];
+  var visibility=buyerRecordVisibility(APP.buyers);
+  var buyers=visibility.visible;
   var rawBoxes=APP.buyboxes;
   var boxes=Array.isArray(rawBoxes)?rawBoxes:[];
   var malformedBoxes=rawBoxes!=null&&!Array.isArray(rawBoxes);
@@ -26546,18 +26571,20 @@ function renderCommandBuyers(){
     return '<div style="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #eef2f7"><div><div style="font-size:12px;font-weight:900;color:#111827">'+dealCallSafeText(box.name||'Buy box')+'</div><div style="font-size:11px;color:#64748b;font-weight:800">'+dealCallSafeText((box.county||'Any county')+', '+(box.state||'Any state')+' | '+(box.strategy||'Any strategy'))+'</div></div>'+dealCallPill(template?'Template / Not Verified Buyer':'Active buy box', template?'warn':'good')+'</div>';
   }).join('');
   var empty='<div style="text-align:center;padding:50px;color:#64748b"><div style="font-size:15px;font-weight:900;margin-bottom:8px">No buyer list file found yet</div><div style="font-size:12px;font-weight:800;margin-bottom:12px">Import Gabriel buyer list to activate this page. CSV fields: name, company, phone, email, market, county, state, strategy, property_type, notes, source.</div><button class="btn btn-dark" onclick="openAddBuyer()">+ Add Buyer</button></div>';
-  return '<div style="max-width:1180px">'+
+  return '<div data-buyer-list style="max-width:1180px;min-width:0">'+
+    '<style>[data-buyer-list] .buyer-list-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}[data-buyer-list] .buyer-list-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}[data-buyer-list] .buyer-list-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}[data-buyer-list] .buyer-list-counts>div{min-width:0;overflow-wrap:anywhere}@media(max-width:700px){[data-buyer-list] .buyer-list-layout{grid-template-columns:minmax(0,1fr)}[data-buyer-list] .buyer-list-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>'+
+    '<p data-buyer-test-count role="status" style="overflow-wrap:anywhere">Stored test records withheld: '+(Number.isSafeInteger(APP._withheldTestBuyers)&&APP._withheldTestBuyers>=0?APP._withheldTestBuyers:'Not measured')+'. Cached test records withheld: '+visibility.withheld_test_records+'. Records are retained, not deleted.</p>'+
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px"><div><div style="font-size:20px;font-weight:900;color:#111827">Buyers</div><div style="font-size:12px;color:#64748b;font-weight:800;margin-top:3px">Gabriel buyer list. Templates and buy box rules stay secondary and are not counted as verified buyers.</div></div><div style="display:flex;gap:8px"><button class="btn btn-dark" onclick="openAddBuyer()">+ Add Buyer</button><button class="btn btn-sm" style="background:#f5f5f7" onclick="loadMatchingData()">Sync</button></div></div>'+
     (malformedBoxes?'<div style="border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:8px;padding:9px 10px;font-size:12px;font-weight:900;margin-bottom:10px">Buy box data shape warning: expected list, skipped buy box summary.</div>':'')+
-    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">'+
+    '<div class="buyer-list-counts">'+
       '<div style="background:#ecfdf5;border:1px solid #bbf7d0;border-radius:8px;padding:12px"><div style="font-size:11px;color:#166534;font-weight:900">VERIFIED BUYERS</div><div style="font-size:26px;color:#166534;font-weight:900">'+verifiedBuyers.length+'</div></div>'+
       '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px"><div style="font-size:11px;color:#1d4ed8;font-weight:900">VISIBLE BUYERS</div><div style="font-size:26px;color:#1d4ed8;font-weight:900">'+filteredBuyers.length+'</div></div>'+
       '<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px"><div style="font-size:11px;color:#92400e;font-weight:900">TEMPLATES</div><div style="font-size:26px;color:#92400e;font-weight:900">'+templateBoxes.length+'</div></div>'+
       '<div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px"><div style="font-size:11px;color:#64748b;font-weight:900">BUYER FINDER ENGINE</div><div style="font-size:12px;color:#334155;font-weight:800;margin-top:7px">Not connected. Status only; no fake buyers.</div></div>'+
     '</div>'+
     '<div style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin-bottom:14px"><div style="font-size:11px;color:#64748b;font-weight:900;text-transform:uppercase;margin-bottom:5px">Search buyer list</div><input value="'+dealCallSafeText(BUYER_LIST_FILTER)+'" oninput="buyerListSetFilter(this.value)" placeholder="Name, company, market, county, state, strategy, property type, source/tag" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:9px 10px;color:#111827"></div>'+
-    '<div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start">'+
-      '<div>'+(buyers.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px">'+buyerCards+'</div>':empty)+'</div>'+
+    '<div class="buyer-list-layout">'+
+      '<div>'+(buyers.length?'<div class="buyer-list-cards">'+buyerCards+'</div>':empty)+'</div>'+
       '<div style="display:flex;flex-direction:column;gap:12px"><details style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px"><summary style="font-size:13px;font-weight:900;color:#111827;cursor:pointer">Advanced: Buy Box Rules</summary><div style="margin-top:10px">'+(boxRows||'<div style="font-size:12px;color:#64748b;font-weight:800">No buy box rules loaded yet. Sync when needed.</div>')+'</div><button class="btn btn-sm" style="background:#eff6ff;color:#1d4ed8;margin-top:10px" onclick="extractBuyBoxesFromBuyersTab()">Extract Buy Boxes</button></details><details style="background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:12px"><summary style="font-size:13px;font-weight:900;color:#111827;cursor:pointer">Buyer Source Recommendations</summary><div style="margin-top:10px">'+(recs||'<div style="font-size:12px;color:#64748b;font-weight:800">No recommendations loaded.</div>')+'</div></details></div>'+
     '</div></div>';
 }

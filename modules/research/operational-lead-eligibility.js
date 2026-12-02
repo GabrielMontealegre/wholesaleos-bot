@@ -63,6 +63,7 @@ function counts(rows) {
   return result;
 }
 function buyerEligible(buyer) {
+  if (require('../buyers/buyer-record-visibility').isTestRecord(buyer)) return false;
   if (!buyer || buyer.test === true || buyer.synthetic_test_data === true || /\btest buyer\b|synthetic|ai.generated|auto.generated|template/i.test([buyer.name, buyer.source, buyer.notes].map(text).join(' '))) return false;
   if (buyer.assistant_find) return require('../buyers/buyer-fit').approvedForMatching(buyer);
   return buyer.verified === true && !!text(buyer.verified_by) && !!text(buyer.verified_at) && /^https?:\/\//i.test(text(buyer.source_url));
