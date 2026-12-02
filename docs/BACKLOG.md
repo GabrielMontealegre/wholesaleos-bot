@@ -1,5 +1,21 @@
 # Backlog
 
+## OWNER PRIORITY RESET 2026-12-01 (D-070) - work these first, top to bottom
+
+Source: production QA of every screen and button, issue #604 (98 problems, 7 blockers). Each Q item = one PR (max 3 sub-PRs), one line of status here when done.
+
+- **Q0 Safety and wrong defaults (small, first).** (a) Remove or hide the Import page's server-side Redfin/Zillow pulls (AGENTS.md section 5: the server never fetches listing sites). (b) Remove "Auto-generate 150 leads" and every Double Close option (Gabriel is not a US person: double close is never offered). (c) Contract tool: buyer defaults to "Gabriel Montealegre and/or assigns" as an individual, never Montsan; earnest money field starts empty, never $5,000; only real deals are offered, never $0 or courthouse rows. (d) Test buyers (555 phones, junk names) leave every production list: mark them test, don't delete. Acceptance: none of these visible on production; tests for each.
+- **Q1 Leads list shows real properties.** Rows whose "address" is a courthouse, a government office or page text (e.g. "FIND A VOTE CENTER", "JUMP TO SELECT") move to the blocked lane with the reason "not a property address"; nothing deleted. The default Leads view shows plausible property addresses first. Report the counts before and after in the PR (total, moved, remaining by state).
+- **Q2 Foreclosure notices reach a workable list.** Find why 404 of 408 Dallas notice rows are held back and release every row D-018 allows (an unknown or unproven date is a caution, not a block). Add county source profiles so Atlanta (Fulton, DeKalb, Clayton, Gwinnett, Cobb), Charlotte (Mecklenburg, Gaston, Union, Cabarrus) and Indianapolis (Marion) appear in the market picker; generic code only (section 9). Acceptance: actionable count > 0 for Dallas with reasons for the rest; the three markets selectable.
+- **Q3 Buyer matching works.** Buyers found / Buyers / Deal Matching show real match counts from the buyer's state, areas, price range and type; "Type not stated" buyers still match on area and price. Card counts and page counts agree. Feeds #599's buyer panel (fit / proof of funds / signed).
+- **Q4 Today's Deals is fresh and shows money.** Deals refresh daily (nothing 45+ days old on Today without a stale label). Profit shows when asking price + comps exist (2 comps = preliminary, labeled, D-005). Wholesaler deals that arrive by email become deal rows.
+- **Q5 Seller and agent emails link to their deal.** Every recent email links to its lead/deal or says why not; the Sellers / owners filter works; the app's own summary emails render text; bounces are flagged on the contact.
+- **Q6 One follow-up number everywhere, approvals cleared.** Dashboard, Follow-Ups page, menu badge, calendar and bell use one count. Approvals older than 14 days expire with a reason (kept in history); the Dashboard no longer says "No deals ready" while approvals wait.
+- **Q7 Screens are usable.** No internal code words on screen (CALL_READY, DATE_UNKNOWN_REVERIFY, ARV_LOCKED_*, BUY-xxxx without a name, raw timestamps); no raw notice text on the Dashboard; the address bar and Back button work per page; SMS, Dialer and All States stop hanging on "Loading..."; fix the "leadId is not defined" error; pages under 3 seconds (don't re-download all leads and buyers on every click); phone width: Open Lead reachable, lead pop-up and comps table fit (400 and 412x915).
+- **Q8 #599:** buyer panel per property, a real US deal map (state + county lines, county heat, dots), and the 100-a-day counters.
+
+Paused until Q1-Q4 are DONE: 569k and later card slices, #597. Then #570 and B-28 to B-35.
+
 VERIFIED RECOVERY 2026-12-01 UTC: docs-only598 merge164db6c passed hosted378/0/0,
 but auto wait96596 exceeded15minutes. Deployment success/cause unverified; no
 retry/manual Railway. Publichealth200/staticPASS was not commit proof because
