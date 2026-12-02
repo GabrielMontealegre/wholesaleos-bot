@@ -29,6 +29,7 @@ const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
 const start=source.indexOf("app.get('/api/leads',");const end=source.indexOf('\n});',start)+4;
 let handler,legacyCalls=0;
 const context={app:{get(_path,fn){handler=fn;}},db:{getLeads:()=>rows},leadLocationFacets:geography,
+  require:require('node:module').createRequire(path.join(__dirname,'../server.js')),
   leadMatchesRegionalModeForList(row){legacyCalls++;return row.state==='TX';},leadMatchesCountyNameForList(){return true;},
   classifyLeadQualityForList:()=>({rank:0,flags:[]}),parseLeadListLimit:v=>Number(v)||2,parseLeadListOffset:v=>Number(v)||0,
   withLeadIntelligence:v=>v,sanitizeLeadForList:v=>({...v}),isDallasLeadForList:()=>false,isDallasSheriffTaxSaleLeadForList:()=>false,

@@ -1,7 +1,8 @@
 'use strict';
 
 const propertyIdentity = require('./property-identity');
-const { NON_PROPERTY_ADDRESS_CONTEXT_RE } = require('./tx-trustee-notice-text-extractor');
+const { NON_PROPERTY_ADDRESS_CONTEXT_RE: BASE_NON_PROPERTY_ADDRESS_CONTEXT_RE } = require('./tx-trustee-notice-text-extractor');
+const NON_PROPERTY_ADDRESS_CONTEXT_RE = new RegExp(BASE_NON_PROPERTY_ADDRESS_CONTEXT_RE.source + '|\\b(?:sale\\s+venue|auction\\s+location)\\b', BASE_NON_PROPERTY_ADDRESS_CONTEXT_RE.flags);
 const { SUBJECT_PROPERTY_LABEL_PATTERN } = require('./subject-property-labels');
 
 const STREET_SUFFIX = '(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|ct|court|cir|circle|blvd|boulevard|way|pl|place|pkwy|parkway|hwy|highway|ter|terrace|trl|trail|loop)';
@@ -11,7 +12,7 @@ const ADDRESS_RE = new RegExp(
   'ig'
 );
 const SUBJECT_CONTEXT_RE = new RegExp(SUBJECT_PROPERTY_LABEL_PATTERN, 'ig');
-const SALE_VENUE_CONTEXT_RE = /\b(?:place\s*of\s*sale|sale\s+location|auction\s+venue|courthouse|front\s+steps|area\s+(?:immediately\s+)?outside)\b/ig;
+const SALE_VENUE_CONTEXT_RE = /\b(?:place\s*of\s*sale|sale\s+(?:location|venue)|auction\s+(?:venue|location)|courthouse|front\s+steps|area\s+(?:immediately\s+)?outside)\b/ig;
 const FULL_MONTH = '(?:January|February|March|April|May|June|July|August|September|October|November|December)';
 const STRICT_DATE_PREFIX = `(?:19\\d{2}|20\\d{2}|${FULL_MONTH}\\s+\\d{1,2}(?:,\\s*|\\s+)\\d{4}|\\d{2}\\/\\d{2}\\/\\d{4}|\\d{4}-\\d{2}-\\d{2})`;
 
