@@ -136,6 +136,12 @@
     function ownerTime(value){var clock=root.wosCardClock;return value&&clock?clock.formatScheduledTime(value,view.follow_up_v3.now):'Not reported';}
     function deadlineLabel(row){var d=row.deadline_resolution;return d.status==='RESOLVED'?'Sale date: '+stamp(d.resolved_iso)+' (source-resolved)':'Sale date not confirmed';}
     function readinessLabel(row){return {ready_to_reach_out:'Ready to reach out - review the current record',not_reachable:'Not reachable - review the current record',reported_only:'Reported - not verified',unlinked:'Not linked to a saved record',binding_refused:'Record link needs review'}[row.contact_readiness?.state]||'Reported - not verified';}
+    function buyerCounts(row){
+      var counts=row.buyer_counts;if(!counts)return '';
+      var fields=[['fit','Buyers fit','Current recorded buying criteria only; not a commitment.'],['proof_of_funds','Proof of funds','Proof of funds recorded, not verified. Cash funding and a recorded date within 90 days required.'],['signed','Signed','Completed buyer agreements are not tracked yet.'],['picked','Picked','Operator-picked buyers are not tracked yet.']];
+      return '<section class="ws-buyer-counts" data-buyer-counts aria-label="Buyer evidence"><dl>'+fields.map(function(field){return '<div title="'+field[2]+'" tabindex="0"><dt>'+field[1]+'</dt><dd>'+(counts[field[0]]===null?c.escape(field[0]==='signed'||field[0]==='picked'?'Not tracked yet':'Not available'):counts[field[0]])+'</dd></div>';}).join('')+'</dl>'+
+        (counts.available?'<p>Proof of funds recorded, not verified.</p>'+(counts.unknown?'<p>'+counts.unknown+' buyer'+(counts.unknown===1?'':'s')+' with incomplete or conflicting criteria.</p>':'')+'<p>Best fits: <span data-buyer-best-fits>'+c.escape(counts.best_fits.join(', ')||'None recorded')+'</span></p><small>Recorded buyer criteria · As of '+c.escape(stamp(counts.as_of))+' · Company grouping and trust ranking not recorded.</small>':'<p>Buyer evidence requires a visible linked saved deal.</p>')+'</section>';
+    }
     function moneyEvidence(row){
       var evidence=row.money_evidence;if(!evidence)return '';
       var content;
@@ -201,7 +207,7 @@
           (row.contact_readiness?.best_route?'<p>Current sourced route: '+c.escape(row.contact_readiness.best_route.value)+'</p><small>'+c.escape(row.contact_readiness.best_route.source_url)+' · '+c.escape(row.contact_readiness.best_route.captured_at?ownerTime(row.contact_readiness.best_route.captured_at):'Capture time not reported')+'</small>':'')+
           (row.contact_readiness?.cautions.includes('confirm_ownership_first')?'<p>Sale date passed - confirm ownership first.</p>':'')+
           (row.refusal?'<blockquote>'+c.escape(row.refusal.quote)+'</blockquote><p>'+c.escape(row.refusal.speaker_role)+' · '+c.escape(ownerTime(row.refusal.at))+' · '+c.escape(row.refusal.source.file)+' · Line '+row.refusal.source.line+'</p>':'')+
-          '<dl class="ws-follow-up-money">'+money+'</dl><p>'+c.escape(spreadLabel(row))+'</p>'+moneyEvidence(row)+
+          buyerCounts(row)+'<dl class="ws-follow-up-money">'+money+'</dl><p>'+c.escape(spreadLabel(row))+'</p>'+moneyEvidence(row)+
           '<p>Last logged touch: '+c.escape(last?ownerTime(last.at)+' · '+channels[last.channel]:'Not reported')+'</p>'+(last?.quote?'<blockquote>'+c.escape(last.quote)+'</blockquote>':'')+
           '<p>Next touch due (derived): '+c.escape(row.due_at?ownerTime(row.due_at):'Not scheduled')+'</p><p>'+c.escape(deadlineLabel(row))+'</p>'+(row.deadline_resolution.reason?'<p>'+c.escape(deadlineReason(row.deadline_resolution.reason))+'</p>':'')+
           '<details data-owner-routes><summary>Possible contact routes ('+p.contacts.length+')</summary>'+(routes?'<ul class="ws-owner-routes">'+routes+'</ul>':'<p>No sourced contact routes reported.</p>')+'</details></li>';

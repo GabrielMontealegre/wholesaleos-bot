@@ -382,3 +382,11 @@ h3 { font-size: var(--ws-type-base); line-height: 1.4; }
 .ws-money-evidence dd > a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 480px) { .ws-owner-rows .ws-money-evidence .ws-follow-up-money { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .ws-owner-rows [data-reported-buyer-number] { grid-column: 1 / -1; } }
+/* Read-only buyer evidence stays above reported price math without a nested card. */
+.ws-buyer-counts{padding:12px 0;border-top:1px solid var(--ws-line);border-bottom:1px solid var(--ws-line)}
+.ws-buyer-counts dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+.ws-buyer-counts dt{font-size:12px;font-weight:500}
+.ws-buyer-counts dd{margin:4px 0 0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.ws-buyer-counts p{margin:8px 0 0;font-size:13px}
+.ws-buyer-counts small{display:block;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:480px){.ws-buyer-counts dl{grid-template-columns:repeat(2,minmax(0,1fr))}}

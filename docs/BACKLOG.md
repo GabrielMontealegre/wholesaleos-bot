@@ -1,5 +1,26 @@
 # Backlog
 
+ACTIVE 2026-12-01 UTC:599a approved603answer7327627242 before569k/597answer7327629751.
+Pure read-only buyer-evidence counts + signed-admin visible linked Deal Desk card.
+Existing fit rules only; restrictions/identity ambiguity/missing criteria cannot
+inflate fit, current recorded cash POF90day rule is not verification, Signed/
+Picked remain Not tracked yet (null). No normalized company key/numeric trust
+rank/hand-picked writer found; no guessed company merge or ranking authority.
+Old DTO preserved; no import/provider/geocoder/business write. New unit and
+actual-route1366/400/412 focused tests PASS; three masked synthetic captures
+inspected under docs/screens/2026-12-01-buyer-evidence-counts. Five synthetic
+deal spot checks replace real/private spot checks per603. First full local55022
+TERMINALFAILED379/1/0 total380: shared-dashboard-login.test.js route.fetch page/
+context/browser closed, cause unverified. Both new tests PASS. Retained599a-local-
+suite.log; no unchanged local/auth-test rerun, assertion/timeout/fixture edit or
+environment/common-cause claim. D067a/user exact PR-head first hosted green gate
+is authoritative; no waiver. Auto-deploy/public proof still required. No existing
+assertions changed. Full569 and599 NOT DONE; next569k
+only after599a merge. Map/counters/signature contract/header/sorting/stage/publish
+work remain separately deferred; email/verified money basis/canonical identity OFF.
+Historical597-blocked notes below are superseded only by the bounded ordering
+approval; no completed release/gate is repolled or retried.
+
 VERIFIED RECOVERY 2026-12-01 UTC: docs-only598 merge164db6c passed hosted378/0/0,
 but auto wait96596 exceeded15minutes. Deployment success/cause unverified; no
 retry/manual Railway. Publichealth200/staticPASS was not commit proof because

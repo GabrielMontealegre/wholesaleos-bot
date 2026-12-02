@@ -1,5 +1,40 @@
 # Decisions
 
+APPROVED / ASSUMED 2026-12-01 UTC:599a follows needs-architect603 answer7327627242
+(2026-12-01T22:19:28Z), before569k/597answer7327629751. Pure buyer-evidence counts
+and read-only card display only; no map/geocoder/header/counters/stage/publish
+or sorting changes. Fit reuses buyer-fit.fitLead, requiring complete geography,
+price and recorded buyer geography/price criteria, excluding mismatches and
+restrictions. Missing/conflicting identity copies remain unknown, never fit.
+Existing cash strategy profile + pofCurrent's90day injected-day rule is reported
+proof of funds only, not verification; lender/preapproval funding is excluded.
+
+ASSUMED: today is the signed GET's injected UTC day, matching strategy-profile
+date inputs. Buyer ID is the existing identity key; identical duplicate rows
+count once and any restricted copy wins. No normalized company key or numeric
+trust rank exists in the traced model, so neither is invented; POF then ID ties,
+with company/trust limitations displayed. record_matches/registerMatch is a
+computed criteria-match writer, not operator picking; Picked stays null/not_tracked.
+No DocuSeal completed-envelope contract exists; Signed stays null/not_tracked.
+Names appear only on the current signed-admin visible linked deal card, never
+logs/reports/PR text or unmasked captures. Unbound/ambiguous/hidden/nonadmin rows
+yield unavailable/null counts with no names, not misleading zeros. No buyers
+collection means no additive DTO field, preserving old display behavior.
+
+Read-time canonical binding uses the existing contact-readiness unique record
+result and JV full-package visibility; no join, backfill, new data writer or
+authority changes. Strict optional browser validation/escaped display; synthetic
+tests replace real-deal spot checks per603. Owner/architect live card inspection
+is an owner step, not a Codex private read. Full569/599 stay NOT DONE. Later569k
+approval is display-only within-lane reported-profit ordering, due-date default;
+do not implement it until599a merges. Other deferred599 slices remain separate.
+
+599a first full local55022 TERMINALFAILED379/1/0 total380; shared-dashboard-login
+route.fetch: Target page, context or browser has been closed. Cause unverified;
+new unit/UI PASS. Retained599a-local-suite.log. No local/failed-original rerun,
+auth assertion/timeout/fixture edit or speculative environment/common-cause claim.
+D067a/user exact PR-head first hosted green gate remains authoritative; no waiver.
+
 VERIFIED 2026-12-01 UTC:569j596 runtime RELEASED320cf4ceaa350303383447ba2afd8ad851cf422a
 and recovery601 VERIFIED51911b4e32a6a9770726c7ddd047c204b5fa49ed. Runtime first
 hosted46721775626PASS378/0/0/auto8206190813/public exactstaticPASS. Docs598 first
