@@ -1389,6 +1389,18 @@ app.get('/api/leads', (req, res) => {
     if (state && !sharedGeography) filtered = filtered.filter(l => (l.state||'').toUpperCase() === state.toUpperCase());
     if (source_type) filtered = filtered.filter(l => leadSourceTypeText(l).toLowerCase().includes(source_type.toLowerCase()));
     if (workflow)    filtered = filtered.filter(l => [l.workflow_state, l.assignment_state, l.status].filter(Boolean).join(' ').toLowerCase().includes(String(workflow).toLowerCase()));
+    let noticeWorkabilityCounts;
+    let noticeWorkabilityByLead;
+    if (req.query.workable_notice != null) {
+      if (req.query.workable_notice !== '1') return res.status(400).json({ok:false,error:'notice_workability_filter_invalid'});
+      if (!contactSummaryAuthorized(req,res)) return res.status(403).json({ok:false,error:'notice_workability_admin_required'});
+      const notices = require('./modules/leads/notice-workability');
+      const today = new Date().toISOString().slice(0,10);
+      const snapshot = notices.projectRows(filtered,today,leads);
+      noticeWorkabilityByLead = new Map(filtered.map((lead,index) => [lead,snapshot.projections[index]]));
+      noticeWorkabilityCounts = snapshot.counts;
+      filtered = filtered.filter(lead => noticeWorkabilityByLead.get(lead).eligible);
+    }
     if (/^(1|true|yes)$/i.test(String(dallas_verified || ''))) {
       filtered = filtered.filter(function(lead) {
         return dallasVerifiedAcquisitionStatus(lead).queue_eligible;
@@ -1445,6 +1457,8 @@ app.get('/api/leads', (req, res) => {
         if (isDallasSheriffTaxSaleLeadForList(enriched)) safe.sheriff_tax_sale_acquisition = dallasSheriffTaxSaleAcquisitionStatus(enriched);
         safe.lead_quality = quality;
         safe.property_quality = propertyByLead.get(lead);
+        if (noticeWorkabilityByLead) safe.notice_workability = noticeWorkabilityByLead.get(lead);
+        else delete safe.notice_workability;
         safe.operational_eligibility = operationalLeads.classify(lead);
         if (contactSummaryAllowed) safe.contact_brief = safeLeadListValue(leadContactBrief.buildLeadContactBrief(lead), 4);
         else delete safe.contact_brief;
@@ -1458,6 +1472,8 @@ app.get('/api/leads', (req, res) => {
         }));
         fallback.lead_quality = fallbackQuality;
         fallback.property_quality = propertyByLead.get(lead);
+        if (noticeWorkabilityByLead) fallback.notice_workability = noticeWorkabilityByLead.get(lead);
+        else delete fallback.notice_workability;
         fallback.operational_eligibility = operationalLeads.classify(lead);
         if (contactSummaryAllowed) fallback.contact_brief = safeLeadListValue(leadContactBrief.buildLeadContactBrief(lead), 4);
         else delete fallback.contact_brief;
@@ -1472,6 +1488,7 @@ app.get('/api/leads', (req, res) => {
       leads: safeLeads,
       operational_counts: operationalLeads.counts(leads),
       property_quality_counts: propertyQualityCounts,
+      notice_workability_counts: noticeWorkabilityCounts,
       total: safeLeads.length,
       totalFiltered: filtered.length,
       totalAll: leads.length,
