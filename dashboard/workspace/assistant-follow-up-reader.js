@@ -9,6 +9,14 @@
   function plain(value){var nodes=0;function visit(v,depth){if(++nodes>200000||depth>24)invalid();if(v===null||['string','boolean'].includes(typeof v)||typeof v==='number'&&Number.isFinite(v))return;if(!v||typeof v!=='object'||![Object.prototype,Array.prototype,null].includes(Object.getPrototypeOf(v)))invalid();Reflect.ownKeys(v).forEach(function(key){var d=Object.getOwnPropertyDescriptor(v,key);if(typeof key!=='string'||!Object.hasOwn(d,'value'))invalid();visit(d.value,depth+1);});}visit(value,0);}
   function file(value){if(typeof value!=='string'||value.length>200||!/^[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(value)||value.includes('..')||value.split('/').some(function(part){return !part;}))invalid();}
   function equal(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+  function buyerCounts(value,row,clock){
+    exact(value,['source_kind','as_of','available','reason','fit','proof_of_funds','unknown','signed','picked','signed_reason','picked_reason','best_fits','company_dedupe','trust_rank']);
+    if(value.source_kind!=='derived_buyer_evidence_counts'||value.as_of!==new Date(clock).toISOString().slice(0,10)||typeof value.available!=='boolean'||value.signed!==null||value.picked!==null||value.signed_reason!=='not_tracked'||value.picked_reason!=='not_tracked'||value.company_dedupe!=='not_tracked'||value.trust_rank!=='not_tracked')invalid();
+    list(value.best_fits,4).forEach(function(name){text(name,200);});
+    var fields=['fit','proof_of_funds','unknown'];
+    if(!value.available){if(value.reason!=='not_available'||fields.some(function(k){return value[k]!==null;})||value.best_fits.length)invalid();return;}
+    if(value.reason!==null||!row.property.record_binding||row.contact_readiness?.record?.kind!=='deal'||row.contact_readiness.record.record_ref!==row.property.record_binding.record_ref||row.money_evidence?.visible===false||fields.some(function(k){return !Number.isSafeInteger(value[k])||value[k]<0;})||value.proof_of_funds>value.fit||value.best_fits.length>value.fit)invalid();
+  }
   function moneyEvidence(m,row,receipt,clock){
     exact(m,['visible','contract_price','buyer_commitment_price','cost_basis','estimated_profit','reported','missing_reasons']);
     if(typeof m.visible!=='boolean')invalid();
@@ -87,7 +95,7 @@
     });
     var rows=list(dto.rows,1000);if(rows.length!==properties.length)invalid();
     rows.forEach(function(row,index){
-      exact(row,['canonical_ref','property','status','cadence_status','deadline_resolution','due_at','outbound_step','refusal','contact_commands_allowed','deadline_requires_resolver','spread','spread_reason'].concat(Object.hasOwn(row,'contact_readiness')?['contact_readiness']:[],Object.hasOwn(row,'local_handoff')?['local_handoff']:[],Object.hasOwn(row,'money_evidence')?['money_evidence']:[]));
+      exact(row,['canonical_ref','property','status','cadence_status','deadline_resolution','due_at','outbound_step','refusal','contact_commands_allowed','deadline_requires_resolver','spread','spread_reason'].concat(Object.hasOwn(row,'contact_readiness')?['contact_readiness']:[],Object.hasOwn(row,'local_handoff')?['local_handoff']:[],Object.hasOwn(row,'money_evidence')?['money_evidence']:[],Object.hasOwn(row,'buyer_counts')?['buyer_counts']:[]));
       var p=properties[index];if(row.canonical_ref!==p.canonical_ref||!equal(row.property,p)||row.contact_commands_allowed!==false||row.spread!==null||row.deadline_requires_resolver!==(p.deadline!==null)||!Number.isSafeInteger(row.outbound_step)||row.outbound_step<0||row.outbound_step>10000)invalid();
       if(Object.hasOwn(row,'contact_readiness')){
         var r=row.contact_readiness;exact(r,['source_kind','state','binding_state','reason','best_route','record','cautions','contact_commands_allowed']);
@@ -108,6 +116,7 @@
         if(h.source_kind!=='derived_assistant_local_handoff'||typeof h.number!=='string'||!/^\+1\d{10}$/.test(h.number)||r?.state!=='ready_to_reach_out'||r.record?.kind!=='lead'||r.best_route?.kind!=='phone'||r.best_route.value!==h.number||row.refusal)invalid();
       }
       if(Object.hasOwn(row,'money_evidence'))moneyEvidence(row.money_evidence,row,receipt,clock);
+      if(Object.hasOwn(row,'buyer_counts'))buyerCounts(row.buyer_counts,row,clock);
       var date=row.deadline_resolution,raw=p.deadline?.raw_proof;
       exact(date,['status','resolved_iso','past_due','reason','today','source','audit']);
       time(date.today+'T00:00:00Z');if(!['UNKNOWN','RESOLVED','AMBIGUOUS','INVALID'].includes(date.status)||typeof date.past_due!=='boolean')invalid();
