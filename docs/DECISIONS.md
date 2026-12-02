@@ -1760,6 +1760,7 @@ Decision (architect):
 3. Gates are lighter for these items: one PR per Q item (split into at most 3 sub-PRs if needed), full suite green, deploy, one read-only check plus desktop and 400-wide screenshots. Do not write multi-paragraph verification records into BACKLOG.md or DECISIONS.md: one line per item (status, PR link, verification result). The long records above are history.
 4. Safety invariants in AGENTS.md section 5 are unchanged. Nothing is deleted: junk rows move to a lane with a reason.
 5. D-069 (PIN lock off) is Gabriel's choice and stays; do not re-enable it.
+6. Q9 (Gabriel, same day): the app must look and feel like the DealPeak prototype and be fluid. After each Q item, the architect re-tests production button by button, including send buttons on test records that only reach montsan.rei@gmail.com, as many passes as needed until it is clean.
 
 ## D-069 - PIN lock off on the hosted app, temporarily (Gabriel, 2026-11-22)
 
