@@ -4,6 +4,7 @@ const evidence=require('../research/property-address-evidence');
 const operations=require('../research/operational-lead-eligibility');
 const testRecords=require('../buyers/buyer-record-visibility');
 const sourceAdapter=require('../research/source-evidence-adapter');
+const shape=require('../../dashboard/wos-property-shape');
 const REASONS=Object.freeze({
  address_missing:'Property address is missing.',
  address_placeholder:'The address field contains an import heading or placeholder.',
@@ -28,14 +29,8 @@ function classify(row){
  for(const [origin,value] of [['property_address',own(row,'property_address')],['address',own(row,'address')],['normalized_address',own(row,'normalized_address')],['property.full_address',own(property,'full_address')]]){
   if(text(value)){address=text(value);addressOrigin=origin;break;}
  }
- if(!address)return result('blocked','address_missing');
- if(/^(?:column\s*\d+|unnamed(?:\s*:\s*\d+)?|n\/?a|unknown|tbd|null|undefined)$/i.test(address))return result('blocked','address_placeholder');
- if(/[<>\u0000-\u001f]/.test(address))return result('blocked','address_shape');
- const origin=text(own(row,'property_address_origin'));
- if(/mail|trustee|servicer|attorney|courthouse|sale_venue|registered_agent|mortgagee/i.test(origin))return result('blocked','non_property_address');
- const street=address.split(',')[0];
- if(!/^\d{1,7}[A-Za-z]?(?:-\d{1,7})?\s+/.test(street)||!/[A-Za-z]/.test(street)||
-  !/\b(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|ct|court|cir|circle|blvd|boulevard|way|pl|place|pkwy|parkway|hwy|highway|ter|terrace|trl|trail|loop|run|sq|square|plaza|expressway|expy|fwy|freeway)\b/i.test(street))return result('blocked','address_shape');
+ const blockedReason=shape.blockedReason(row,address);
+ if(blockedReason)return result('blocked',blockedReason);
  const parsed=identity.parseAddress(address);
  const city=text(own(row,'city'))||parsed.city;
  const state=text(own(row,'state'))||parsed.state;

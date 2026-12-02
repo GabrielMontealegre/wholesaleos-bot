@@ -111,6 +111,7 @@
   "wos-pipeline-workspace.css",
   "wos-pipeline-workspace.js",
   "wos-pipeline.js",
+  "wos-property-shape.js",
   "wos-public-deals.js",
   "wos-record-activity.js",
   "wos-remember-devices.css",

@@ -3,7 +3,7 @@
 ## Owner Priority Reset D-070 (#604 / #605)
 
 Q0 Safety/defaults (max3subPRs): Q0a DONE #607; Q0b DONE #609; Q0c DONE #610.
-Q1 Plausible property leads first; junk retained blocked with reasons. IN PROGRESS.
+Q1 REOPENED #612/#614: courthouse origins/headings blocked, valid street forms retained; fix before #613 then Q2.
 Q2 Workable foreclosure notices and requested market profiles, D-018 unchanged. TODO.
 Q2b Owner Call Desk #608 (D-071): after Q2, before Q3; source-backed owner ranking and operator-browser research, no autonomous calls/person-check bypass. TODO.
 Q3 Consistent real buyer matching. TODO.
@@ -18,7 +18,9 @@ Q0a ASSUMED: AGENTS4(b) permits pinning the queue test's initial clock before it
 Q0a #607 RELEASED57e67b1: first hosted46814122339 PASS380/0/0, automatic8217431918 SUCCESS, public health200/exact dashboard/app/profit5/pipereview5/help5/glossary2 PASS; no private reads/auth controls; local379/1/0 retained, cause unverified, no retry/waiver.
 Q0b #609 RELEASED7b6f5e3: corrected local382/0/0 and first hosted46833832985 PASS382/0/0, automatic8219998786 SUCCESS, public health200/exact dashboard/app/contractJS+CSS PASS; auth/private controls unchecked; first local370/12 retained, prior UI timeout causes unverified.
 Q0c #610 RELEASEDf677d74: corrected local384/0/0 and first hosted46862207074 PASS384/0/0, automatic8223683156 SUCCESS, public health200/exact dashboard/app PASS; auth/private controls unchecked; first local381/3/0 retained, prior auth failure causes unverified.
-Q1: pure property-quality/read-only blocked review and raw-address origin binding; corrected full386/0/0 and UI3sizes/nine inspected captures PASS; first full385/1/0 retained, own regex flags corrected without assertion changes; first hosted/deploy pending, not DONE.
+Q1 #611 RELEASED478a26e: local/first hosted46883846454 PASS386/0/0, auto8226724534/public health200/exact dashboard/app PASS; acceptance reopened by architect #612/#614, production QA counts not independently verified; private/auth controls unchecked.
+Q2a #616 FROZEN head952a48a: corrected local387/0/0, first hosted46903452739 FAILED386/1/0 contract UI state comparison; cause unverified/no retry/merge; Q1 fixes and #613 first, full Q2 still TODO.
+Q1 #612/#614: shared pure source/shape guard, synthetic44=1verified/27plausible/16blocked and actual UI3sizes PASS; first local387/1/0 retained (Dashboard mount-order timeout, cause unverified/no rerun/assertion edit); new tests PASS, first hosted/deploy pending, acceptance not DONE.
 
 VERIFIED RECOVERY 2026-12-01 UTC: docs-only598 merge164db6c passed hosted378/0/0,
 but auto wait96596 exceeded15minutes. Deployment success/cause unverified; no
