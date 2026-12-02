@@ -1583,8 +1583,12 @@ function clearFakeLeads() {
 
 // ── Buyers ─────────────────────────────────────────────
 function getBuyers() {
+  return getBuyerList().buyers;
+}
+function getBuyerList() {
   const fits = require('./modules/buyers/buyer-fit');
-  return (readDB().buyers || []).filter(fits.approvedForMatching).map(fits.matchingBuyer);
+  const view = require('./modules/buyers/buyer-record-visibility').partition(readDB().buyers);
+  return { buyers: view.visible.filter(fits.approvedForMatching).map(fits.matchingBuyer), withheld_test_records: view.withheld_test_records };
 }
 
 function addBuyer(buyer) {
@@ -2394,7 +2398,7 @@ module.exports = {
   getLeadsByStateCounty, addBuyersBulk,
   addNotification, getNotifications, markNotificationsRead,
   getScannedMarkets, addScannedMarket,
-  getBuyers, addBuyer, matchBuyersToLead,
+  getBuyers, getBuyerList, addBuyer, matchBuyersToLead,
   getAssignments,
   getUpcomingEvents, addEvent, appendEvent, getEvents,
   getStats,

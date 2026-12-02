@@ -2,6 +2,7 @@
 
 const END_BUYERS = new Set(['end_buyer', 'end_buyer_strict', 'end_buyer_stale', 'unknown']);
 function approvedForMatching(buyer) {
+  if (require('./buyer-record-visibility').isTestRecord(buyer)) return false;
   const find = buyer && buyer.assistant_find;
   return !find || (find.approval === 'approved' && END_BUYERS.has(find.classification));
 }

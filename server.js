@@ -2870,7 +2870,8 @@ rememberedDeviceRoutes.registerRememberedDeviceRoutes(app, { db, requireAuth });
 
 app.get('/api/buyers', requireAuth, (req, res) => {
   try {
-    let buyers = db.getBuyers();
+    const buyerList = db.getBuyerList();
+    let buyers = buyerList.buyers;
     
     // State filter
     if (req.query.state) {
@@ -2909,7 +2910,8 @@ app.get('/api/buyers', requireAuth, (req, res) => {
       }));
     }
     
-    res.json({ buyers: buyers.map(buyer => ({ ...buyer, matching_eligible: operationalLeads.buyerEligible(buyer) })), total: buyers.length });
+    res.json({ buyers: buyers.map(buyer => ({ ...buyer, matching_eligible: operationalLeads.buyerEligible(buyer) })), total: buyers.length,
+      ...(isAdmin ? { withheld_test_records: buyerList.withheld_test_records } : {}) });
   } catch(e) {
     res.status(500).json({ error: e.message });
   }
@@ -3841,7 +3843,7 @@ app.post('/api/scraper/buyers', async (req, res) => {
       try {
         const buyers = await scraper.scrapeCraigslistBuyers(markets);
         let added = 0;
-        const existing = db.getBuyers().map(b => `${b.phone||''}${b.email||''}`);
+        const existing = (db.readDB().buyers || []).map(b => `${b.phone||''}${b.email||''}`);
         for (const b of buyers) {
           const key = `${b.phone||''}${b.email||''}`;
           if (key.length > 3 && !existing.includes(key)) {
@@ -4185,7 +4187,7 @@ app.post('/api/datasources/run-all', async (req, res) => {
         db.writeDB(dbData);
         // Add buyers
         let buyersAdded = 0;
-        const existingBuyers = db.getBuyers().map(b => `${b.phone||''}${b.email||''}${b.name||''}`);
+        const existingBuyers = (db.readDB().buyers || []).map(b => `${b.phone||''}${b.email||''}${b.name||''}`);
         for (const buyer of results.buyers) {
           const key = `${buyer.phone||''}${buyer.email||''}${buyer.name||''}`;
           if (key.length > 3 && !existingBuyers.includes(key)) {
@@ -4230,7 +4232,7 @@ app.post('/api/datasources/:source', async (req, res) => {
         db.writeDB(dbData);
 
         let buyersAdded = 0;
-        const existing = db.getBuyers().map(b => b.name||'');
+        const existing = (db.readDB().buyers || []).map(b => b.name||'');
         for (const buyer of buyers) {
           if (!existing.includes(buyer.name)) { db.addBuyer(buyer); buyersAdded++; }
         }
