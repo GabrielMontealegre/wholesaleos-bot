@@ -395,6 +395,7 @@ tr.selected td{background:#f0f6ff}
 <!-- Toast container -->
 <div class="toast-container" id="toast-container"></div>
 
+<script src="/dashboard/wos-property-shape.js?v=1"></script>
 <script src="/dashboard/wos-dashboard-auth.js?v=3"></script>
 <script src="/dashboard/wos-dashboard-login.js?v=1"></script>
 <script>
@@ -24701,9 +24702,9 @@ function leadQueueAddressQuality(lead) {
   var zip = String(leadQueuePick(lead, ['zip','zipcode','postal_code','property_zip']) || '').trim();
   var county = String(leadQueueCounty(lead) || '').trim();
   var full = [street, city, state, zip].filter(function(part){ return part; }).join(', ');
-  var probe = [street, full, county].filter(Boolean).join(' ').toLowerCase();
-  var hasNumber = /\b\d{1,7}\b/.test(street);
-  var hasStreetWord = /\b(st|street|ave|avenue|rd|road|dr|drive|ln|lane|ct|court|cir|circle|blvd|boulevard|way|pl|place|pkwy|parkway|hwy|highway|ter|terrace|trl|trail|loop|run|sq|square|plaza|expressway|expy|fwy|freeway)\b/i.test(street);
+  var shape = typeof WosPropertyShape==='object'?WosPropertyShape:null;
+  var hasNumber = /^\d{1,7}[A-Za-z]?(?:-\d{1,7})?\s+/.test(street);
+  var hasStreetWord = !!(shape&&shape.plausibleStreet(street));
   var hasCityState = !!(city && state);
   var hasZip = /\b\d{5}(?:-\d{4})?\b/.test(zip || full);
   if (!street && !full) {
@@ -24715,10 +24716,7 @@ function leadQueueAddressQuality(lead) {
       nextStep: 'Repair address or verify source record first.'
     };
   }
-  if (/^(column\s*[1-4]|unnamed)$/i.test(street) ||
-      /\b(public information request|phone directory|page not found|contact us|contact|search results|skip main navigation|court calendar|beginning december)\b/i.test(probe) ||
-      /^\d{1,7}\s+(contact|beginning|calendar|schedule|directory|public information request)\b/i.test(street) ||
-      /^(phone\s+directory|contact|contacts|beginning|calendar|home|search|login|notice|notices)\b/i.test(street)) {
+  if (!shape || shape.blockedReason(lead,street)) {
     return {
       status: 'junk',
       label: 'Needs Address Review',
@@ -24775,6 +24773,8 @@ function leadQueuePropertyQuality(lead) {
   if(['synthetic','template','test_fixture','synthetic_fixture','ai_generated','auto_generated'].includes(sourceKind))return {status:'blocked',rank:2,reason_text:'Source is marked as generated or synthetic, not property evidence.'};
   var q=lead&&lead.property_quality;
   var current=leadQueueRawPropertyAddress(lead);
+  var shapeReason=typeof WosPropertyShape==='object'?WosPropertyShape.blockedReason(lead,current.value):'address_shape';
+  if(shapeReason)return {status:'blocked',rank:2,reason_text:shapeReason==='non_property_address'?'The source identifies this as a mailing, office or sale-location address.':shapeReason==='address_placeholder'?'The address field contains an import heading or placeholder.':'Property address needs review.'};
   if(q&&q.source_kind==='derived_workflow'&&q.not_property_proof===true&&q.reported_address===current.value&&q.address_origin===current.origin&&['verified','plausible','blocked'].includes(q.status)&&typeof q.reason_text==='string'&&q.reason_text.length<=240)
     return {status:q.status,rank:q.status==='verified'?0:q.status==='plausible'?1:2,reason_text:q.reason_text};
   var address=leadQueueAddressQuality(lead);
