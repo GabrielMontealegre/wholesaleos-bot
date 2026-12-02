@@ -10,14 +10,16 @@ const cheerio = require('cheerio');
 // Set SCRAPERAPI_KEY in Railway Variables to enable proxy-based scraping
 // Free tier: 1,000 requests/month — sign up at scraperapi.com
 function scraperGet(url, options={}) {
+  const guard = require('./security/listing-egress-guard');
+  if (guard.isListingHost(url)) guard.assertLegacyListingFetchAllowed('legacy scraper', {});
   const apiKey = process.env.SCRAPERAPI_KEY;
   if (apiKey) {
     // Route through ScraperAPI residential proxy
     const proxyUrl = `http://api.scraperapi.com?api_key=${apiKey}&url=${encodeURIComponent(url)}&render=false`;
-    return axios.get(proxyUrl, { timeout: options.timeout || 30000 });
+    return axios.get(proxyUrl, { timeout: options.timeout || 30000, maxRedirects: 0 });
   }
   // Fallback: direct request (works for non-blocked sites)
-  return axios.get(url, { headers: HEADERS, timeout: options.timeout || 15000 });
+  return axios.get(url, { headers: HEADERS, timeout: options.timeout || 15000, maxRedirects: 0 });
 }
 
 // ── Hot markets (daily scrape) ───────────────────────────────────────────────

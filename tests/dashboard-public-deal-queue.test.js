@@ -17,7 +17,8 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wholesaleos-queue-'));
 // Keep initial collection and the daily-progress assertion on one fixture day.
 // A real UTC midnight between them otherwise correctly makes address_rows_today 0.
 const ActualDate = Date;
-const fixtureClock = new ActualDate();
+// The active-row fixture's sourced sale date is 2026-12-01; keep this block before it.
+const fixtureClock = new ActualDate('2026-11-30T12:00:00.000Z');
 fixtureClock.setUTCHours(12, 0, 0, 0);
 global.Date = class extends ActualDate {
   constructor(...args) { super(...(args.length ? args : [fixtureClock.getTime()])); }

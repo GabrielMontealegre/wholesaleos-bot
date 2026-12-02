@@ -169,6 +169,7 @@ const COUNTY_SOURCES = [
 // ═══════════════════════════════════════════════════════════════════════════
 
 async function scrapeRedfin(markets) {
+  require('./security/listing-egress-guard').assertLegacyListingFetchAllowed('datasources/redfin', {});
   const leads = [];
   const targetMarkets = markets || [
     { city: 'dallas', state: 'TX', regionId: '13' },
@@ -253,6 +254,7 @@ async function scrapeRedfin(markets) {
 // ═══════════════════════════════════════════════════════════════════════════
 
 async function scrapeZillowDeals(markets) {
+  require('./security/listing-egress-guard').assertLegacyListingFetchAllowed('datasources/zillow', {});
   const leads = [];
   const key = process.env.SCRAPERAPI_KEY;
   if (!key) {
