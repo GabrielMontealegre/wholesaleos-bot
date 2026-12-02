@@ -343,8 +343,9 @@ Gabriel Montealegre`,
   },
 ];
 
-function getTemplates() { return TEMPLATES; }
-function getTemplate(id) { return TEMPLATES.find(t => t.id === id); }
-function getTemplatesByCategory(cat) { return TEMPLATES.filter(t => t.category === cat); }
+function supportedTemplate(template) { return !!template && typeof template === 'object' && !/double[\s_-]*clos(?:e|ing)/i.test([template.category, template.name].join(' ')); }
+function getTemplates() { return TEMPLATES.filter(supportedTemplate); }
+function getTemplate(id) { return getTemplates().find(t => t.id === id); }
+function getTemplatesByCategory(cat) { return getTemplates().filter(t => t.category === cat); }
 
-module.exports = { TEMPLATES, getTemplates, getTemplate, getTemplatesByCategory };
+module.exports = { TEMPLATES, getTemplates, getTemplate, getTemplatesByCategory, supportedTemplate };

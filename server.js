@@ -68,13 +68,14 @@ if (!ENABLE_BACKGROUND_INGESTION) {
 }
 logger.info({
   event: 'legacy_listing_fetch_routes',
-  enabled: listingEgressGuard.legacyListingFetchEnabled(process.env),
+  enabled: false,
   routes: LEGACY_LISTING_FETCH_ROUTES
 });
 
 function allowLegacyListingRoute(routeName, res) {
   try {
-    listingEgressGuard.assertLegacyListingFetchAllowed(routeName, process.env);
+    // D-070: no environment switch reopens hosted legacy listing pulls.
+    listingEgressGuard.assertLegacyListingFetchAllowed(routeName, {});
     return true;
   } catch (error) {
     if (!error || error.code !== 'LEGACY_LISTING_FETCH_DISABLED') throw error;
@@ -3291,10 +3292,11 @@ app.get('/api/contracts/templates/:id', (req, res) => {
 
 app.get('/api/contracts/custom', (req, res) => {
   const dbData = db.readDB();
-  res.json({ contracts: dbData.custom_contracts || [] });
+  res.json({ contracts: (dbData.custom_contracts || []).filter(require('./modules/contract_templates').supportedTemplate) });
 });
 
 app.post('/api/contracts/custom', (req, res) => {
+  if (!require('./modules/contract_templates').supportedTemplate(req.body || {})) return res.status(400).json({ code: 'contract_path_not_supported' });
   const dbData = db.readDB();
   if (!dbData.custom_contracts) dbData.custom_contracts = [];
   const contract = { id: 'CC' + Date.now(), ...req.body, created: new Date().toISOString().slice(0,10), version: 1 };
@@ -3307,6 +3309,7 @@ app.put('/api/contracts/custom/:id', (req, res) => {
   const dbData = db.readDB();
   const idx = (dbData.custom_contracts||[]).findIndex(c => c.id === req.params.id);
   if (idx < 0) return res.status(404).json({ error: 'Not found' });
+  if (!require('./modules/contract_templates').supportedTemplate({ ...dbData.custom_contracts[idx], ...req.body })) return res.status(400).json({ code: 'contract_path_not_supported' });
   dbData.custom_contracts[idx] = { ...dbData.custom_contracts[idx], ...req.body, version: (dbData.custom_contracts[idx].version||1)+1, updated: new Date().toISOString().slice(0,10) };
   db.writeDB(dbData);
   res.json({ ok: true, contract: dbData.custom_contracts[idx] });

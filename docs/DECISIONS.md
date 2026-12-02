@@ -1,5 +1,7 @@
 # Decisions
 
+D-070 / ASSUMED 2026-12-02 UTC (#604 comment7330938231, #605 two-file handoff read): Q0-Q9 supersedes card work;569k+/597 paused until Q1-Q4 DONE. Q0max3subPRs, one-line records; AGENTS safety/D069OFF unchanged. No private production reads/data mutation/outreach permission inferred. Q0a blocks hosted legacy listing pulls regardless old switch; explicit injected synthetic transports and operator-browser links remain. Unsupported closing-path history is retained but no longer offered or accepted for new reports/templates. Queue test20 real-day clock becomes fixed2026-11-30T12Z before its sourcedDec1sale under AGENTS4(b); every assertion and runtime gate retained. Red605/606 remain unmerged;599a runtime is not carried into Q0.
+
 VERIFIED 2026-12-01 UTC:569j596 runtime RELEASED320cf4ceaa350303383447ba2afd8ad851cf422a
 and recovery601 VERIFIED51911b4e32a6a9770726c7ddd047c204b5fa49ed. Runtime first
 hosted46721775626PASS378/0/0/auto8206190813/public exactstaticPASS. Docs598 first

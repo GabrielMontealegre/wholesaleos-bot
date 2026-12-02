@@ -414,16 +414,17 @@ async function fetchListingPageEvidence(sourceUrl, options = {}) {
   }
   const classification = classifyListingUrl(url);
   if (!classification.accepted) return { status: 'rejected', source_url: url, final_source_url: url, rejected_reason: classification.reason, blocked: false };
-  if (typeof options.page_fetch_impl === 'function') {
+  if (typeof Object.getOwnPropertyDescriptor(options, 'page_fetch_impl')?.value === 'function') {
     const response = await inspectViaFetch(url, options.page_fetch_impl, options);
     return Object.assign({ source_url: url, source_kind: classification.source_kind }, response);
   }
-  if (typeof options.fetch_impl === 'function' && options.use_fetch_for_listing_pages === true) {
+  if (typeof Object.getOwnPropertyDescriptor(options, 'fetch_impl')?.value === 'function' && Object.getOwnPropertyDescriptor(options, 'use_fetch_for_listing_pages')?.value === true) {
     const response = await inspectViaFetch(url, options.fetch_impl, options);
     return Object.assign({ source_url: url, source_kind: classification.source_kind }, response);
   }
-  const response = await inspectViaPlaywright(url, options);
-  return Object.assign({ source_url: url, source_kind: classification.source_kind }, response);
+  // Hosted listing browser pulls stay closed even if the old switch is enabled.
+  // Existing explicitly injected synthetic transports above remain testable.
+  return { status: BLOCKED_PUBLIC_SOURCE, source_url: url, final_source_url: url, blocked: true, blocked_reason: 'listing_egress_disabled' };
 }
 
 function candidateFromListingCard(card, pageEvidence, context = {}) {

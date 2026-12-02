@@ -180,10 +180,11 @@ async function fetchContactPageEvidence(sourceUrl, options = {}) {
   if (!isAllowedContactSourceUrl(url)) {
     return { status: 'unsafe_host_rejected', source_url: url, contact_verified: false };
   }
-  if (listingEgressGuard.isListingHost(url) && !listingEgressGuard.legacyListingFetchEnabled(options.env || process.env)) {
+  const injectedFetch = [Object.getOwnPropertyDescriptor(options, 'fetch_impl')?.value, Object.getOwnPropertyDescriptor(options, 'fetchImpl')?.value].find(value => typeof value === 'function');
+  if (listingEgressGuard.isListingHost(url) && (!listingEgressGuard.legacyListingFetchEnabled(options.env || process.env) || !injectedFetch)) {
     return { status: 'listing_egress_disabled', source_url: url, contact_verified: false };
   }
-  const fetchImpl = options.fetch_impl || options.fetchImpl || global.fetch;
+  const fetchImpl = injectedFetch || global.fetch;
   if (typeof fetchImpl !== 'function') {
     return { status: 'fetch_unavailable', source_url: url, contact_verified: false };
   }
@@ -193,7 +194,7 @@ async function fetchContactPageEvidence(sourceUrl, options = {}) {
   try {
     const response = await fetchImpl(url, {
       method: 'GET',
-      redirect: 'follow',
+      redirect: 'manual',
       headers: { Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1' },
       signal: controller ? controller.signal : undefined
     });

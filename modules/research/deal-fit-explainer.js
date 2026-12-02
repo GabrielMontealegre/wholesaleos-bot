@@ -6,7 +6,6 @@ const { compHasProvenance } = require('./field-provenance');
 
 const GLOSSARY = Object.freeze([
   ['Cash wholesale', 'Put a house under contract, then sell the contract to a cash investor for a fee. You do not buy the house. Often fits an owner with equity and a house needing work.'],
-  ['Double close', 'Buy and resell the house on the same day instead of assigning the contract. Sometimes used when a fee is large or assignment is unavailable.'],
   ['Subject-to', 'A buyer makes payments on the existing mortgage while the loan stays in the seller\'s name. The loan balance, payment, arrears, and legal risks must be checked.'],
   ['Short sale', 'The lender agrees to accept less than the debt. It needs lender approval and may take months.'],
   ['Seller financing', 'The seller receives payments over time instead of all cash at closing. Ask whether the home is owned free and clear.'],

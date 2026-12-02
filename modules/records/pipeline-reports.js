@@ -51,6 +51,7 @@ function targets(store,item){
 }
 function digest(item){return crypto.createHash('sha256').update(JSON.stringify(item)).digest('hex');}
 function upsert(store,input,context){
+  if(input?.path==='double_close')fail('closing_path_not_supported');
   const item=validate(input,context.now);targets(store,item);
   const operator_id=text(context.operatorId,128,true),rows=store.pipeline_reports||[];
   if(!Array.isArray(rows))fail('store_invalid',503);

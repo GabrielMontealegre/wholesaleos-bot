@@ -7,7 +7,7 @@
   "Preliminary": "Value supported by two qualifying sold comparables. It remains preliminary, not a final offer.",
   "Texas list-price": "A sold home's last advertised price, not its hidden sale price. This tier is preliminary market support and never verified sold value.",
   "Assignment": "Transfer of an assignable purchase contract interest. Title and counsel must confirm the contract and local requirements.",
-  "Double close": "Two separate closings: purchase and resale. Funding, timing and costs must be arranged with title.",
+  "Double close": "Not supported in this workflow. Historical records are retained; do not use this closing path.",
   "EMD": "Earnest-money deposit held by the agreed title or escrow company. A promise of payment is not a received deposit.",
   "Subject-to": "Taking a property subject to an existing loan. The loan, consent issues and legal risks require professional review.",
   "Seller financing": "The seller accepts payments under agreed loan terms instead of receiving the entire price at closing.",
