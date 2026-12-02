@@ -32,7 +32,7 @@ function sourceConflict(row) {
 function verifiedPropertyAddress(row) {
   const address = subjectAddress(row);
   if (!identity.isCompleteAddress(address) || !/^https?:\/\//i.test(sourceUrl(row))) return false;
-  if (row.source_structured_address_verified !== true || /ai.generated|synthetic|template/i.test(text(row.source_kind)) || row.risk_flags && !Array.isArray(row.risk_flags) || (row.risk_flags || []).includes('OCR_EXTRACTED_TEXT_REVIEW_RECOMMENDED')) return false;
+  if (row.source_structured_address_verified !== true || /ai.generated|auto.generated|synthetic|template/i.test(text(row.source_kind)) || row.risk_flags && !Array.isArray(row.risk_flags) || (row.risk_flags || []).includes('OCR_EXTRACTED_TEXT_REVIEW_RECOMMENDED')) return false;
   if (/[<>]/.test(address) || /mail|trustee|servicer|attorney|courthouse|sale_venue|registered_agent|mortgagee/i.test(text(row.property_address_origin))) return false;
   const kind = sourceAdapter.classifySourceUrl(sourceUrl(row));
   const hasRowReference = [row.source_reference, row.source_row_reference, row.source_record_id, row.source_row_id].some(value => text(value));

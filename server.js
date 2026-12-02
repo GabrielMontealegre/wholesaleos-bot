@@ -1153,6 +1153,8 @@ function dallasSheriffTaxSaleAcquisitionStatus(lead) {
 
 function classifyLeadQualityForList(lead) {
   lead = lead || {};
+  const propertyQuality = require('./modules/leads/property-quality').classify(lead);
+  if (propertyQuality.status === 'blocked') return {label:'Blocked - property review',rank:3,flags:['weak_address',propertyQuality.reason],property_quality:propertyQuality};
   var flags = Array.isArray(lead.repair_flags) ? lead.repair_flags.slice() : [];
   var dallasVerified = isDallasLeadForList(lead) ? dallasVerifiedAcquisitionStatus(lead) : null;
   if (dallasVerified && flags.indexOf('dallas_verified_review') === -1) flags.push('dallas_verified_review');
@@ -1173,22 +1175,22 @@ function classifyLeadQualityForList(lead) {
       if (flags.indexOf(repairFlag) === -1) flags.push(repairFlag);
     });
     if (dallasVerified.queue_eligible) {
-      return { label: 'Actionable', rank: 0, flags: flags.filter(function(v, i, a){ return a.indexOf(v) === i; }), dallas_verified: true };
+      return { label: 'Actionable', rank: 0, flags: flags.filter(function(v, i, a){ return a.indexOf(v) === i; }), dallas_verified: true, property_quality: propertyQuality };
     }
     if (dallasVerified.status === 'Needs Repair' || dallasVerified.status === 'Weak Lead') {
-      return { label: dallasVerified.status, rank: dallasVerified.status === 'Weak Lead' ? 3 : 2, flags: flags.concat(['dallas_not_verified']).filter(function(v, i, a){ return a.indexOf(v) === i; }), dallas_verified: false };
+      return { label: dallasVerified.status, rank: dallasVerified.status === 'Weak Lead' ? 3 : 2, flags: flags.concat(['dallas_not_verified']).filter(function(v, i, a){ return a.indexOf(v) === i; }), dallas_verified: false, property_quality: propertyQuality };
     }
   }
   if (weakAddress && !hasOwnerParcelCaseAmountDate) {
-    return { label: 'Weak Lead', rank: 3, flags: flags.concat(['weak_evidence']).filter(function(v, i, a){ return a.indexOf(v) === i; }) };
+    return { label: 'Weak Lead', rank: 3, flags: flags.concat(['weak_evidence']).filter(function(v, i, a){ return a.indexOf(v) === i; }), property_quality: propertyQuality };
   }
   if (flags.some(function(flag){ return /parser_failed|placeholder_row|malformed_pdf_extraction|missing_address|weak_address|missing_source_url/.test(String(flag)); })) {
-    return { label: 'Needs Repair', rank: 2, flags: flags.filter(function(v, i, a){ return a.indexOf(v) === i; }) };
+    return { label: 'Needs Repair', rank: 2, flags: flags.filter(function(v, i, a){ return a.indexOf(v) === i; }), property_quality: propertyQuality };
   }
   if (address && !weakAddress && sourceRecord && distress && (amount || dateCase) && confidence >= 55) {
-    return { label: 'Actionable', rank: 0, flags: flags.filter(function(v, i, a){ return a.indexOf(v) === i; }) };
+    return { label: 'Actionable', rank: 0, flags: flags.filter(function(v, i, a){ return a.indexOf(v) === i; }), property_quality: propertyQuality };
   }
-  return { label: 'Needs Verification', rank: 1, flags: flags.filter(function(v, i, a){ return a.indexOf(v) === i; }) };
+  return { label: 'Needs Verification', rank: 1, flags: flags.filter(function(v, i, a){ return a.indexOf(v) === i; }), property_quality: propertyQuality };
 }
 
 function isCourthouseLeadForList(lead) {
@@ -1397,6 +1399,9 @@ app.get('/api/leads', (req, res) => {
         return dallasSheriffTaxSaleAcquisitionStatus(lead).queue_eligible;
       });
     }
+    const propertyQuality = require('./modules/leads/property-quality');
+    const listQualities = new Map(filtered.map(lead => [lead, classifyLeadQualityForList(lead)]));
+    const propertyByLead = new Map(filtered.map(lead => [lead, listQualities.get(lead).property_quality || propertyQuality.classify(lead)]));
     // Sort BEFORE limiting (correct order)
     var dallasVerifiedOnly = /^(1|true|yes)$/i.test(String(dallas_verified || ''));
     var dallasSheriffOnly = /^(1|true|yes)$/i.test(String(dallas_sheriff_verified || ''));
@@ -1410,44 +1415,49 @@ app.get('/api/leads', (req, res) => {
         return dallasVerifiedAcquisitionStatus(b).priority_score - dallasVerifiedAcquisitionStatus(a).priority_score;
       });
     } else if (sortKey === 'motivation_score') {
-      filtered = filtered.slice().sort(function(a,b){ return (classifyLeadQualityForList(a).rank - classifyLeadQualityForList(b).rank) || (((b.hot_score||b.motivation_score||0)+(b.priorityScore||0)) - ((a.hot_score||a.motivation_score||0)+(a.priorityScore||0))); });
+      filtered = filtered.slice().sort(function(a,b){ return (listQualities.get(a).rank - listQualities.get(b).rank) || (((b.hot_score||b.motivation_score||0)+(b.priorityScore||0)) - ((a.hot_score||a.motivation_score||0)+(a.priorityScore||0))); });
     } else if (sortKey === 'created_at' || sortKey === 'newest') {
       filtered = filtered.slice().sort(function(a,b){ return new Date(b.created_at||b.created||0) - new Date(a.created_at||a.created||0); });
     } else if (sortKey === 'spread') {
       filtered = filtered.slice().sort(function(a,b){ return (b.spread||0) - (a.spread||0); });
     } else if (sortKey === 'state_az') {
-      filtered = filtered.slice().sort(function(a,b){ return String(a.state || '').localeCompare(String(b.state || '')) || (classifyLeadQualityForList(a).rank - classifyLeadQualityForList(b).rank); });
+      filtered = filtered.slice().sort(function(a,b){ return String(a.state || '').localeCompare(String(b.state || '')) || (listQualities.get(a).rank - listQualities.get(b).rank); });
     } else if (sortKey === 'state_za') {
-      filtered = filtered.slice().sort(function(a,b){ return String(b.state || '').localeCompare(String(a.state || '')) || (classifyLeadQualityForList(a).rank - classifyLeadQualityForList(b).rank); });
+      filtered = filtered.slice().sort(function(a,b){ return String(b.state || '').localeCompare(String(a.state || '')) || (listQualities.get(a).rank - listQualities.get(b).rank); });
     } else if (sortKey === 'source_confidence') {
-      filtered = filtered.slice().sort(function(a,b){ return (leadListSourceConfidenceScore(b) - leadListSourceConfidenceScore(a)) || (classifyLeadQualityForList(a).rank - classifyLeadQualityForList(b).rank); });
+      filtered = filtered.slice().sort(function(a,b){ return (leadListSourceConfidenceScore(b) - leadListSourceConfidenceScore(a)) || (listQualities.get(a).rank - listQualities.get(b).rank); });
     } else if (sortKey === 'priority') {
-      filtered = filtered.slice().sort(function(a,b){ return (classifyLeadQualityForList(a).rank - classifyLeadQualityForList(b).rank) || (((b.hot_score||b.motivation_score||0)+(b.priorityScore||0)) - ((a.hot_score||a.motivation_score||0)+(a.priorityScore||0))); });
+      filtered = filtered.slice().sort(function(a,b){ return (listQualities.get(a).rank - listQualities.get(b).rank) || (((b.hot_score||b.motivation_score||0)+(b.priorityScore||0)) - ((a.hot_score||a.motivation_score||0)+(a.priorityScore||0))); });
     }
     var requestedLimit = (top300 === '1' || top300 === 'true') ? 300 : parseLeadListLimit(req.query.limit);
+    filtered = filtered.slice().sort((a,b)=>propertyByLead.get(a).rank-propertyByLead.get(b).rank);
+    const propertyQualityCounts = {total:filtered.length,verified:0,plausible:0,blocked:0,reasons:{}};
+    for(const lead of filtered){const q=propertyByLead.get(lead);propertyQualityCounts[q.status]++;if(q.status==='blocked')propertyQualityCounts.reasons[q.reason]=(propertyQualityCounts.reasons[q.reason]||0)+1;}
     var requestedOffset = parseLeadListOffset(req.query.offset);
     var pageLeads = filtered.slice(requestedOffset, requestedOffset + requestedLimit);
     var contactSummaryAllowed = contactSummaryAuthorized(req, res);
     var safeLeads = pageLeads.map(function(lead) {
       try {
         var enriched = withLeadIntelligence(lead);
-        var quality = classifyLeadQualityForList(enriched);
+        var quality = listQualities.get(lead);
         var safe = sanitizeLeadForList(enriched);
         if (isDallasLeadForList(enriched)) safe.dallas_verified_acquisition = dallasVerifiedAcquisitionStatus(enriched);
         if (isDallasSheriffTaxSaleLeadForList(enriched)) safe.sheriff_tax_sale_acquisition = dallasSheriffTaxSaleAcquisitionStatus(enriched);
         safe.lead_quality = quality;
+        safe.property_quality = propertyByLead.get(lead);
         safe.operational_eligibility = operationalLeads.classify(lead);
         if (contactSummaryAllowed) safe.contact_brief = safeLeadListValue(leadContactBrief.buildLeadContactBrief(lead), 4);
         else delete safe.contact_brief;
         safe.repair_flags = Array.from(new Set([].concat(safe.repair_flags || [], quality.flags || [])));
         return safe;
       } catch (err) {
-        var fallbackQuality = classifyLeadQualityForList(lead);
+        var fallbackQuality = listQualities.get(lead);
         var fallback = sanitizeLeadForList(Object.assign({}, lead, {
           repair_flags: Array.from(new Set([].concat(lead && lead.repair_flags || [], ['list_serialization_failed']))),
           list_serialization_error: err && err.message ? err.message : 'serialization_failed'
         }));
         fallback.lead_quality = fallbackQuality;
+        fallback.property_quality = propertyByLead.get(lead);
         fallback.operational_eligibility = operationalLeads.classify(lead);
         if (contactSummaryAllowed) fallback.contact_brief = safeLeadListValue(leadContactBrief.buildLeadContactBrief(lead), 4);
         else delete fallback.contact_brief;
@@ -1461,6 +1471,7 @@ app.get('/api/leads', (req, res) => {
     return res.json({
       leads: safeLeads,
       operational_counts: operationalLeads.counts(leads),
+      property_quality_counts: propertyQualityCounts,
       total: safeLeads.length,
       totalFiltered: filtered.length,
       totalAll: leads.length,

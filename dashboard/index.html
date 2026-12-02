@@ -9931,7 +9931,7 @@ function renderSettings() {
 function showModal(html) {
   document.getElementById('modal-content').innerHTML = html;
   document.getElementById('modal-overlay').style.display = 'flex';
-  if (document.querySelector('[data-contract-editor],[data-contract-sheet]')) return;
+  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review]')) return;
   // Deal Timeline DOM injection
   setTimeout(function(){
     var _l2=APP.leads.find(function(x){return x.id===leadId;});
@@ -16223,7 +16223,7 @@ function renderSettings() {
 function showModal(html) {
   document.getElementById('modal-content').innerHTML = html;
   document.getElementById('modal-overlay').style.display = 'flex';
-  if (document.querySelector('[data-contract-editor],[data-contract-sheet]')) return;
+  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review]')) return;
   // Deal Timeline DOM injection
   setTimeout(function(){
     var _l2=APP.leads.find(function(x){return x.id===leadId;});
@@ -20872,10 +20872,11 @@ function loadedLeadCount() {
 
 function renderLeadIntakeStatusBar() {
   var status = APP._leadIntakeStatus || {};
-  var total = Number(status.total_leads || loadedLeadCount() || (APP.leads || []).length || 0);
-  var usable = Number(status.usable_leads || Math.max(0, total - Number(status.hidden_placeholder_leads || 0)));
-  var hidden = Number(status.hidden_placeholder_leads || Math.max(0, total - usable));
-  var visible = Number(status.visible_leads || (Array.isArray(APP.filtered) ? APP.filtered.length : (APP.leads || []).length));
+  var loaded = Array.isArray(APP.leads) ? APP.leads : [];
+  var total = leadCountOrFallback(APP._leadsTotalAll,status.total_leads,loaded.length);
+  var hidden = loaded.filter(function(row){return leadQueuePropertyQuality(row).status==='blocked';}).length;
+  var usable = loaded.length-hidden;
+  var visible = leadQueueVisibleLeads(Array.isArray(APP.filtered)?APP.filtered:loaded).length;
   var newestTs = status.newest_lead_timestamp || '';
   var newestSource = status.newest_lead_source || '';
   var newestType = status.newest_lead_type || '';
@@ -20900,9 +20901,9 @@ function renderLeadIntakeStatusBar() {
   return '<div id="lead-intake-status" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;background:#fafafa;border:1px solid #e5e7eb;border-radius:10px;font-size:11px;color:#374151;line-height:1.5">' +
     '<span style="font-weight:800;color:#1d1d1f">Lead Queue</span>' +
     '<span style="background:#1a1a2e;color:#fff;padding:2px 8px;border-radius:999px;font-weight:800">Total ' + leadQueueSafeText(total.toLocaleString()) + '</span>' +
-    '<span style="background:#f0fff4;color:#166534;padding:2px 8px;border-radius:999px;font-weight:700">Usable ' + leadQueueSafeText(usable.toLocaleString()) + '</span>' +
-    '<span style="background:#fff7ed;color:#92400e;padding:2px 8px;border-radius:999px;font-weight:700">Hidden ' + leadQueueSafeText(hidden.toLocaleString()) + '</span>' +
-    '<span style="background:#eff6ff;color:#1d4ed8;padding:2px 8px;border-radius:999px;font-weight:700">Visible ' + leadQueueSafeText(visible.toLocaleString()) + '</span>' +
+    '<span style="background:#f0fff4;color:#166534;padding:2px 8px;border-radius:999px;font-weight:700">Loaded properties ' + leadQueueSafeText(usable.toLocaleString()) + '</span>' +
+    '<span style="background:#fff7ed;color:#92400e;padding:2px 8px;border-radius:999px;font-weight:700">Loaded blocked ' + leadQueueSafeText(hidden.toLocaleString()) + '</span>' +
+    '<span style="background:#eff6ff;color:#1d4ed8;padding:2px 8px;border-radius:999px;font-weight:700">Active shown ' + leadQueueSafeText(visible.toLocaleString()) + '</span>' +
     '<span style="background:#f5f5f7;color:#374151;padding:2px 8px;border-radius:999px;font-weight:700">' + leadQueueSafeText(bgLabel) + '</span>' +
     (sheriffTotal ? '<span title="Auction Soon requires a real Dallas property, source proof, sale/tax timing, and medium/high confidence." style="background:#fff7ed;color:#92400e;padding:2px 8px;border-radius:999px;font-weight:700">Auction Soon ' + leadQueueSafeText(sheriffActionable.toLocaleString()) + ' ready / ' + leadQueueSafeText(sheriffTotal.toLocaleString()) + '</span>' : '') +
     (sheriffRepair ? '<span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:999px;font-weight:700">Auction Needs Research ' + leadQueueSafeText(sheriffRepair.toLocaleString()) + '</span>' : '') +
@@ -21376,7 +21377,7 @@ loadLeadsFromAPI=async function(options){
   }finally{
     APP._leadsLoading=false;
   }
-  try{var br=await fetch('/api/buyers');if(br.ok){var bd=await br.json();APP.buyers=bd.buyers||bd||[];}}catch(e){}
+  try{var br=await fetch('/api/buyers');if(br.ok){var bd=await br.json();APP.buyers=bd.buyers||bd||[];APP._withheldTestBuyers=Number.isSafeInteger(bd.withheld_test_records)&&bd.withheld_test_records>=0?bd.withheld_test_records:null;}}catch(e){}
   updateLeadsBadge();
   leadQueueRenderWhenStable();
 };
@@ -24601,9 +24602,16 @@ function leadQueueAttr(value){
   return String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
+function leadQueueRawPropertyAddress(lead) {
+  function own(row,key){var d=row&&typeof row==='object'&&Object.getOwnPropertyDescriptor(row,key);return d&&Object.hasOwn(d,'value')?d.value:undefined;}
+  var property=own(lead,'property');
+  var fields=[['property_address',own(lead,'property_address')],['address',own(lead,'address')],['normalized_address',own(lead,'normalized_address')],['property.full_address',own(property,'full_address')]];
+  for(var i=0;i<fields.length;i++){var value=fields[i][1];if(typeof value==='string'&&value.trim())return {value:value.trim().replace(/\s+/g,' '),origin:fields[i][0]};}
+  return {value:'',origin:''};
+}
 function leadQueueAddress(lead) {
   lead = lead || {};
-  return lead.address || lead.property_address || lead.site_address || lead.full_address || '';
+  return leadQueueRawPropertyAddress(lead).value || (typeof lead.site_address==='string'?lead.site_address:'') || (typeof lead.full_address==='string'?lead.full_address:'');
 }
 
 function leadQueueState(lead) {
@@ -24761,8 +24769,50 @@ function leadQueueConfidenceScore(lead) {
   return 0;
 }
 
+function leadQueuePropertyQuality(lead) {
+  if(typeof buyerRecordVisibility==='function'&&buyerRecordVisibility([lead]).withheld_test_records)return {status:'blocked',rank:2,reason_text:'This record is marked as test data.'};
+  var sourceKind=lead&&typeof lead.source_kind==='string'?lead.source_kind.trim().toLowerCase().replace(/[- ]/g,'_'):'';
+  if(['synthetic','template','test_fixture','synthetic_fixture','ai_generated','auto_generated'].includes(sourceKind))return {status:'blocked',rank:2,reason_text:'Source is marked as generated or synthetic, not property evidence.'};
+  var q=lead&&lead.property_quality;
+  var current=leadQueueRawPropertyAddress(lead);
+  if(q&&q.source_kind==='derived_workflow'&&q.not_property_proof===true&&q.reported_address===current.value&&q.address_origin===current.origin&&['verified','plausible','blocked'].includes(q.status)&&typeof q.reason_text==='string'&&q.reason_text.length<=240)
+    return {status:q.status,rank:q.status==='verified'?0:q.status==='plausible'?1:2,reason_text:q.reason_text};
+  var address=leadQueueAddressQuality(lead);
+  return {status:address.status==='valid'?'plausible':'blocked',rank:address.status==='valid'?1:2,
+    reason_text:address.status==='valid'?'Address looks plausible; property and source evidence still need review.':address.message||'Property address needs review.'};
+}
+function renderLeadPropertyReview(leads) {
+  var rows=Array.isArray(leads)?leads:[],blocked=rows.filter(function(row){return leadQueuePropertyQuality(row).status==='blocked';});
+  var verified=rows.filter(function(row){return leadQueuePropertyQuality(row).status==='verified';}).length;
+  var plausible=rows.length-blocked.length-verified;
+  var items=blocked.map(function(row){
+    var quality=leadQueuePropertyQuality(row),url='';
+    try{var parsed=new URL(row.source_document_url||row.source_record_url||row.source_url||'');if(['http:','https:'].includes(parsed.protocol)&&!parsed.username&&!parsed.password)url=parsed.href;}catch(_){}
+    return '<article class="property-review-row"><strong class="property-review-private">'+leadQueueSafeText(leadQueueAddress(row)||'Record without a property address')+'</strong><p>'+leadQueueSafeText(quality.reason_text)+'</p><div><button type="button" data-q1-open data-lead-id="'+leadQueueAttr(row.id||'')+'" onclick="openLeadPropertyReview(this.dataset.leadId)">Open retained record</button>'+(url?'<a href="'+leadQueueAttr(url)+'" target="_blank" rel="noopener noreferrer">Review source</a>':'<span>Source link not recorded</span>')+'</div></article>';
+  }).join('');
+  return '<section data-property-review><style>[data-property-review]{border-block:1px solid var(--line,#637891);padding:12px 0;margin:12px 0;min-width:0}[data-property-review] p{margin:6px 0;overflow-wrap:anywhere}[data-property-review] summary{min-height:44px;cursor:pointer;padding:10px 0}[data-property-review] button,[data-property-review] a{min-height:44px;display:inline-flex;align-items:center;padding:8px;border:1px solid var(--line,#637891);border-radius:6px;font:inherit;color:inherit;background:transparent;max-width:100%;white-space:normal}[data-property-review] .property-review-row{border-top:1px solid var(--line,#637891);padding:12px 0;overflow-wrap:anywhere}[data-property-review] .property-review-row>div{display:flex;gap:8px;flex-wrap:wrap;align-items:center}</style><p data-property-review-counts>Loaded records: '+rows.length+'. Source-proved addresses: '+verified+'. Plausible, not verified: '+plausible+'. Blocked for property review: '+blocked.length+'.</p>'+(blocked.length?'<details><summary>Review blocked records ('+blocked.length+')</summary>'+items+'</details>':'')+'</section>';
+}
+function openLeadPropertyReview(id) {
+  if(!APP||!APP.unlocked)return;
+  var matches=(APP.leads||[]).filter(function(row){return String(row.id||'')===String(id);});
+  if(matches.length!==1||leadQueuePropertyQuality(matches[0]).status!=='blocked')return;
+  var row=matches[0],quality=leadQueuePropertyQuality(row);
+  if(!window.__propertyReviewCleanupInstalled){
+    window.__propertyReviewCleanupInstalled=true;
+    var priorClose=window.closeModal;
+    window.closeModal=function(){var body=document.querySelector('[data-property-record-review]'),focus=body&&body.__returnFocus,result=priorClose.apply(this,arguments),overlay=document.getElementById('modal-overlay');if(overlay&&overlay.style.display==='none'&&body){body.remove();if(APP.unlocked&&focus&&focus.isConnected)focus.focus({preventScroll:true});}return result;};
+    window.addEventListener('wos:session-ended',function(){var body=document.querySelector('[data-property-record-review]');if(body){body.__returnFocus=null;window.closeModal();}});
+  }
+  var excerpt=typeof row.source_proof_text==='string'?row.source_proof_text.slice(0,4000):'';
+  var sourceLabel=typeof row.source_kind==='string'?row.source_kind.replace(/[_-]+/g,' '):'Not recorded';
+  var trigger=document.activeElement;
+  showModal('<section data-property-record-review style="min-width:0;overflow-wrap:anywhere"><button type="button" data-panel-dismiss="true" title="Close retained record" aria-label="Close retained record" onclick="closeModal()" style="float:right;width:44px;height:44px;font-size:24px">&times;</button><h3 style="font-size:16px;margin:8px 48px 12px 0">Record needs property review</h3><p class="property-review-private">'+leadQueueSafeText(leadQueueAddress(row)||'Property address missing')+'</p><p>'+leadQueueSafeText(quality.reason_text)+'</p><p>Source type: '+leadQueueSafeText(sourceLabel)+'</p><h4 style="font-size:13px">Source excerpt, not property proof</h4><blockquote class="property-review-private" style="margin:8px 0;white-space:pre-wrap">'+leadQueueSafeText(excerpt||'Not recorded')+'</blockquote></section>');
+  var body=document.querySelector('[data-property-record-review]');if(body){body.tabIndex=-1;body.__returnFocus=trigger;body.focus({preventScroll:true});}
+}
 function leadQueueQuality(lead) {
   lead = lead || {};
+  var propertyQuality=leadQueuePropertyQuality(lead);
+  if(propertyQuality.status==='blocked')return {label:'Blocked',rank:3,flags:[propertyQuality.reason_text]};
   if (lead.lead_quality && lead.lead_quality.label && lead.lead_quality.label !== 'Actionable') {
     var savedQuality = Object.assign({ rank: 1, flags: [] }, lead.lead_quality);
     if (/weak|repair|verification/i.test(savedQuality.label)) savedQuality.label = 'Needs Research';
@@ -24954,13 +25004,6 @@ function leadQueueIsPlaceholderLead(lead) {
     lead.full_address,
     lead.city,
     lead.state,
-    lead.owner,
-    lead.owner_name,
-    lead.name,
-    lead.ref_id,
-    lead.reference_id,
-    lead.lead_reference_id,
-    lead.id,
     lead.Column1,
     lead.Column2,
     lead.Column3,
@@ -24986,6 +25029,8 @@ function leadQueueSortLeads(leads, sortKey) {
   var currentFilters = typeof getLeadToolbarFilters === 'function' ? getLeadToolbarFilters() : {};
   var key = sortKey || (currentFilters.sort || 'priority');
   return (leads || []).slice().sort(function(a, b) {
+    var propertyRank=leadQueuePropertyQuality(a).rank-leadQueuePropertyQuality(b).rank;
+    if(propertyRank)return propertyRank;
     var qa = leadQueueQuality(a);
     var qb = leadQueueQuality(b);
     if (qa.rank !== qb.rank) return qa.rank - qb.rank;
@@ -24998,7 +25043,7 @@ function leadQueueSortLeads(leads, sortKey) {
 }
 
 function leadQueueVisibleLeads(leads) {
-  return leadQueueSortLeads((leads || []).filter(function(lead){ return !leadQueueIsPlaceholderLead(lead); }));
+  return leadQueueSortLeads((leads || []).filter(function(lead){ return !leadQueueIsPlaceholderLead(lead)&&leadQueuePropertyQuality(lead).status!=='blocked'; }));
 }
 
 function leadQueuePlaceholderLeads(leads) {
@@ -26219,6 +26264,7 @@ function renderLeads() {
   APP.leadWorkspaceId = '';
 
   var rawAll = Array.isArray(APP.filtered) ? APP.filtered : baseLeads;
+  var propertyReview = renderLeadPropertyReview(rawAll);
   var quarantined = leadQueuePlaceholderLeads(rawAll);
   var all = leadQueueVisibleLeads(rawAll);
   var toolbar = typeof window.renderLeadActionToolbar === 'function' ? window.renderLeadActionToolbar() : '';
@@ -26227,7 +26273,7 @@ function renderLeads() {
   var total = all.length;
 
   function stateMessage(title, detail) {
-    return '<div>' + toolbar + previewPanel +
+    return '<div>' + toolbar + previewPanel + (APP._leadsError?'':renderLeadIntakeStatusBar()) + propertyReview +
       '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:24px;text-align:center;background:#fff;color:#1d1d1f">' +
         '<div style="font-size:15px;font-weight:700;margin-bottom:6px">' + leadQueueSafeText(title) + '</div>' +
         '<div style="font-size:12px;color:#86868b;line-height:1.5">' + leadQueueSafeText(detail) + '</div>' +
@@ -26340,6 +26386,7 @@ function renderLeads() {
     dallasQueueNotice +
     loadWarning +
     quarantineNotice +
+    propertyReview +
     (typeof renderSourceRepairQueue === 'function' ? renderSourceRepairQueue(rawAll) : '') +
     (typeof renderBulkActionsBar === 'function' ? renderBulkActionsBar() : '') +
     '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center">' +
