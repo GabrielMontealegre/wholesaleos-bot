@@ -25,7 +25,8 @@ async function prove() {
   assert.equal(result.fields.seller_name, 'Synthetic seller');
   assert.equal(result.fields.title_company, 'Synthetic title');
   assert.equal(result.notes, 'Local review note');
-  for (const key of ['effective_date', 'buyer_name', 'closing_date', 'earnest_money',
+  assert.equal(result.fields.buyer_name, 'Gabriel Montealegre and/or assigns');
+  for (const key of ['effective_date', 'closing_date', 'earnest_money',
     'earnest_days', 'inspection_days', 'governing_state', 'arbitration_state']) assert.equal(result.fields[key], '');
   assert.equal(result.emd, null); assert.equal(result.closeDate, '');
   assert.deepEqual(result.state, { abbr: '', name: '' });
