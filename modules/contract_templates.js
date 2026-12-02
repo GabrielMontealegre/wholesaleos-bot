@@ -56,7 +56,7 @@ ATTORNEY NOTICE: This template is for educational purposes. Have a licensed real
     content: `REAL ESTATE PURCHASE AND SALE AGREEMENT
 
 Date: [DATE]
-Buyer: [YOUR NAME] and/or Assigns ("Buyer")
+Buyer: Gabriel Montealegre and/or assigns ("Buyer")
 Seller: [SELLER NAME] ("Seller")
 Property: [PROPERTY ADDRESS] ("Property")
 
@@ -148,7 +148,7 @@ PARTY B: _____________________  Date: ________
     content: `CASH BUYER AGREEMENT
 
 Date: [DATE]
-Wholesaler: [YOUR NAME] / Montsan Real Estate Investment
+Wholesaler: Gabriel Montealegre
 Buyer: [BUYER NAME / COMPANY] ("Buyer")
 
 AGREEMENT:
@@ -190,7 +190,7 @@ WHOLESALER: _____________________  Date: ________
 
 Date: [DATE]
 Seller: [SELLER NAME] ("Seller")
-Investor: Gabriel Montealegre / Montsan Real Estate Investment ("Investor")
+Investor: Gabriel Montealegre and/or assigns ("Investor")
 Property: [PROPERTY ADDRESS] ("Property")
 
 INVESTOR ROLE: Investor is a private real estate investor, NOT a licensed real estate agent.
@@ -226,7 +226,7 @@ Gabriel Montealegre`,
 
 Date: [DATE]
 Optionor (Seller): [SELLER NAME]
-Optionee (Buyer): [YOUR NAME] and/or Assigns
+Optionee (Buyer): Gabriel Montealegre and/or assigns
 Property: [PROPERTY ADDRESS]
 
 OPTION GRANT:
@@ -304,7 +304,7 @@ NOTE: Double close laws vary by state. Consult a licensed real estate attorney.`
     content: `REAL ESTATE INVESTOR DISCLOSURE STATEMENT
 
 Date: [DATE]
-Investor: Gabriel Montealegre / Montsan Real Estate Investment
+Investor: Gabriel Montealegre and/or assigns
 Seller: [SELLER NAME]
 Property: [PROPERTY ADDRESS]
 

@@ -1,6 +1,7 @@
 'use strict';
 
 const DRAFT_NOTICE = 'Unsigned working draft for human review. No automated legal review or signing evidence.';
+const DEFAULT_BUYER = 'Gabriel Montealegre and/or assigns';
 const GABRIEL = Object.freeze({ name: '', company: '', address: '', email: '', buyer_clause: '' });
 
 function ownValue(record, key) {
@@ -30,7 +31,7 @@ async function fillContract(lead, sellerName = '', titleCompany = '', extraNotes
   const fields = {
     effective_date: '',
     seller_name: text(sellerName, 500),
-    buyer_name: '',
+    buyer_name: DEFAULT_BUYER,
     property_address: text(ownValue(lead, 'address')),
     purchase_price: suppliedOffer(ownValue(lead, 'offer')),
     earnest_money: '',
@@ -61,10 +62,11 @@ function generateContractText(fields = {}) {
     purchase_price: 'Offer (record)', title_company: 'Title company (supplied)'
   };
   return ['UNSIGNED WORKING DRAFT - FIELD REVIEW SHEET', DRAFT_NOTICE,
+    'Buyer (owner default): ' + DEFAULT_BUYER,
     ...Object.entries(labels).map(([key, label]) => label + ': ' + text(ownValue(fields, key))),
-    'Buyer, dates, jurisdiction and deposit terms: blank for review.',
+    'Dates, jurisdiction and deposit terms: blank for review.',
     'No deposit assigned to the operator. If required: buyer-funded at assignment or blank for review.'
   ].join('\n');
 }
 
-module.exports = { fillContract, generateContractText, GABRIEL, detectState };
+module.exports = { fillContract, generateContractText, GABRIEL, detectState, DEFAULT_BUYER };

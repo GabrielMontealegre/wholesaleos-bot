@@ -64,6 +64,8 @@
   "wos-calendar-workspace.js",
   "wos-card-clock.js",
   "wos-comms.js",
+  "wos-contract-draft.css",
+  "wos-contract-draft.js",
   "wos-conversation-cards.css",
   "wos-conversation-cards.js",
   "wos-conversations.js",

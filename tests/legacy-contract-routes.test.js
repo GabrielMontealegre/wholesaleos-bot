@@ -5,7 +5,10 @@ const { registerLegacyContractFill } = require('../modules/contracts/legacy-fill
 
 async function prove() {
   const app = express(); app.use(express.json());
-  let reads = 0, leads = [Object.freeze({ id: 'synthetic-lead', address: 'Synthetic property address', offer: 125000 })];
+  const property = Object.freeze({ id: 'synthetic-lead', address: '100 Test St, Example City, TX 75001', offer: 125000,
+    source_url: 'https://county.example.gov/notices/TEST.pdf', source_kind: 'official_public_record',
+    source_structured_address_verified: true, source_proof_text: 'Property address: 100 Test St, Example City, TX 75001.' });
+  let reads = 0, leads = [property];
   const db = new Proxy({ getLeads() { reads++; if (leads instanceof Error) throw leads; return leads; } }, {
     get(target, key) { if (!(key in target)) throw new Error('unexpected writer'); return target[key]; }
   });
@@ -36,8 +39,16 @@ async function prove() {
     const success = await request({ leadId: 'synthetic-lead', sellerName: 'Synthetic seller', titleCompany: 'Synthetic title', extraNotes: 'Local note' });
     assert.equal(success.status, 200); assert.equal(success.data.unsigned, true);
     assert.equal(success.data.fields.purchase_price, '$125,000'); assert.equal(success.data.fields.earnest_money, '');
-    assert.equal(success.data.fields.buyer_name, ''); assert.equal(success.data.notes, 'Local note');
+    assert.equal(success.data.fields.buyer_name, 'Gabriel Montealegre and/or assigns'); assert.equal(success.data.notes, 'Local note');
     assert.equal(JSON.stringify(leads), before);
+    for (const change of [{offer:0},{offer:false},{offer:'1e5'},{archived:true},{test:true},{synthetic_test_data:true},{preview_only:true},{not_a_saved_lead:true},{source_proof_text:''},
+      {property_address_origin:'sale_venue_address'},{source_kind:'ai_generated'},
+      {source_proof_text:'Place of sale: 100 Test St, Example City, TX 75001.'},
+      {source_proof_text:'',operational_eligibility:{lane:'working',property_verified:true}}]) {
+      leads=[{...property,...change}];
+      assert.deepEqual(await request({leadId:property.id}),{status:409,data:{code:'contract_fill_lead_unavailable'}});
+    }
+    leads=[property];
     assert.equal((await request({ leadId: 'missing' })).status, 404);
     leads = [{ id: 'duplicate' }, { id: 'duplicate' }];
     assert.equal((await request({ leadId: 'duplicate' })).status, 409);

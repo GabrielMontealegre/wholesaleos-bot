@@ -1,6 +1,7 @@
 'use strict';
 
 const { fillContract } = require('../contracts');
+const operationalLeads = require('../research/operational-lead-eligibility');
 const INPUTS = new Set(['leadId', 'sellerName', 'titleCompany', 'extraNotes']);
 
 function validInput(body) {
@@ -25,6 +26,9 @@ function registerLegacyContractFill(app, { db, requireAdmin }) {
       const matches = leads.filter(lead => lead && lead.id === req.body.leadId);
       if (!matches.length) return res.status(404).json({ code: 'contract_fill_lead_not_found' });
       if (matches.length !== 1) return res.status(409).json({ code: 'contract_fill_lead_ambiguous' });
+      const lead = matches[0], offer = lead.offer;
+      const validOffer = ['number','string'].includes(typeof offer) && /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(String(offer)) && Number.isFinite(Number(offer)) && Number(offer) > 0 && Number(offer) <= Number.MAX_SAFE_INTEGER;
+      if (['test','synthetic_test_data','preview_only','not_a_saved_lead'].some(key=>lead[key]===true) || operationalLeads.classify(lead).lane !== 'working' || !validOffer) return res.status(409).json({ code: 'contract_fill_lead_unavailable' });
       const { sellerName, titleCompany, extraNotes } = req.body;
       return res.json(await fillContract(matches[0], sellerName, titleCompany, extraNotes));
     } catch (_) {

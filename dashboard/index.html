@@ -666,7 +666,7 @@ function navigate(page, el) {
   APP.selectedLead = null;
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   if (el) el.classList.add('active');
-  const titles = {dashboard:'Dashboard',leads:'Leads',pipeline:'Pipeline',followups:'Follow-Up Tracker',calendar:'Calendar',import:'Import CSV / Excel',search:'Search Deals',states:'All States',users:'User Management',matching:'Deal Matching',gmail:'Email',apis:'API Integrations',automation:'Automation Control Center',contracts_lib:'Contracts Library',buyboxes:'Buy Box Manager',outreach:'Outreach Hub',buyers:'Buyers',assignments:'Assignments',contracts:'Contracts & AI Fill',findme_scout:'Deal Finder',ai_deal_analyzer:'AI Deal Analyzer',morning_call_desk:'Daily Call Pipeline',deal_analyzer:'Manual Deal Analyzer',drive:'Google Drive',bot:'Bot Status',settings:'Settings',review:'Review Queue'};
+  const titles = {dashboard:'Dashboard',leads:'Leads',pipeline:'Pipeline',followups:'Follow-Up Tracker',calendar:'Calendar',import:'Import CSV / Excel',search:'Search Deals',states:'All States',users:'User Management',matching:'Deal Matching',gmail:'Email',apis:'API Integrations',automation:'Automation Control Center',contracts_lib:'Contracts Library',buyboxes:'Buy Box Manager',outreach:'Outreach Hub',buyers:'Buyers',assignments:'Assignments',contracts:'Contract drafts',findme_scout:'Deal Finder',ai_deal_analyzer:'AI Deal Analyzer',morning_call_desk:'Daily Call Pipeline',deal_analyzer:'Manual Deal Analyzer',drive:'Google Drive',bot:'Bot Status',settings:'Settings',review:'Review Queue'};
   document.getElementById('page-title').textContent = titles[page] || page;
   if (page === 'buyers_found') document.getElementById('page-title').textContent = 'Buyers found';
   if (page === 'todays_deals') document.getElementById('page-title').textContent = "Today's Deals";
@@ -9439,6 +9439,7 @@ function renderBuyerCard(b) {
 //  CONTRACTS
 // ══════════════════════════════════════════════════════════
 function renderContracts() {
+  return '<p>Contract drafts are unavailable. Reload the dashboard.</p>';
   return `
   <div class="contract-zone" onclick="openContractFill()" id="contract-drop">
     <div class="contract-zone-icon">📄</div>
@@ -9930,6 +9931,7 @@ function renderSettings() {
 function showModal(html) {
   document.getElementById('modal-content').innerHTML = html;
   document.getElementById('modal-overlay').style.display = 'flex';
+  if (document.querySelector('[data-contract-editor],[data-contract-sheet]')) return;
   // Deal Timeline DOM injection
   setTimeout(function(){
     var _l2=APP.leads.find(function(x){return x.id===leadId;});
@@ -10104,6 +10106,7 @@ function saveEvent() {
 }
 
 function openFillContract(leadId) {
+  return toast('Contract drafts are unavailable. Reload the dashboard.', 'error');
   const leads = APP.leads;
   showModal(`
     <div class="modal-title">📄 AI Contract Fill</div>
@@ -10157,6 +10160,7 @@ function openFillContract(leadId) {
 }
 
 function generateContractFinal() {
+  return toast('Contract drafts are unavailable. Nothing saved.', 'error');
   const g = id => document.getElementById(id)?.value || '';
   const contract = {
     id: 'C'+Date.now(),
@@ -10558,7 +10562,7 @@ function showAIChat() {
 
 function openContractFill() { openFillContract(null); }
 function openContractHistory() { closeModal(); }
-function previewContract() { toast('Contract preview ready — AI has filled all 14 fields','success'); }
+function previewContract() { toast('Contract drafts are unavailable. Nothing reviewed.','error'); }
 function editBuyer(id) { toast('Edit buyer — coming soon','success'); }
 
 // ══════════════════════════════════════════════════════════
@@ -15726,6 +15730,7 @@ function renderBuyerCard(b) {
 //  CONTRACTS
 // ══════════════════════════════════════════════════════════
 function renderContracts() {
+  return '<p>Contract drafts are unavailable. Reload the dashboard.</p>';
   return `
   <div class="contract-zone" onclick="openContractFill()" id="contract-drop">
     <div class="contract-zone-icon">📄</div>
@@ -16217,6 +16222,7 @@ function renderSettings() {
 function showModal(html) {
   document.getElementById('modal-content').innerHTML = html;
   document.getElementById('modal-overlay').style.display = 'flex';
+  if (document.querySelector('[data-contract-editor],[data-contract-sheet]')) return;
   // Deal Timeline DOM injection
   setTimeout(function(){
     var _l2=APP.leads.find(function(x){return x.id===leadId;});
@@ -16386,6 +16392,7 @@ function saveEvent() {
 }
 
 function openFillContract(leadId) {
+  return toast('Contract drafts are unavailable. Reload the dashboard.', 'error');
   const leads = APP.leads;
   showModal(`
     <div class="modal-title">📄 AI Contract Fill</div>
@@ -16439,6 +16446,7 @@ function openFillContract(leadId) {
 }
 
 function generateContractFinal() {
+  return toast('Contract drafts are unavailable. Nothing saved.', 'error');
   const g = id => document.getElementById(id)?.value || '';
   const contract = {
     id: 'C'+Date.now(),
@@ -16832,7 +16840,7 @@ function showAIChat() {
 
 function openContractFill() { openFillContract(null); }
 function openContractHistory() { closeModal(); }
-function previewContract() { toast('Contract preview ready — AI has filled all 14 fields','success'); }
+function previewContract() { toast('Contract drafts are unavailable. Nothing reviewed.','error'); }
 function editBuyer(id) { toast('Edit buyer — coming soon','success'); }
 
 // ══════════════════════════════════════════════════════════
@@ -29186,6 +29194,8 @@ function wosRealPullState(stateCode, cardEl) {
 <script src="/dashboard/wos-assistant-upload-settings.js?v=3"></script>
 <script src="/dashboard/wos-remember-devices.js?v=2"></script>
 <script src="/dashboard/wos-operator-profile.js?v=2"></script>
+<link rel="stylesheet" href="/dashboard/wos-contract-draft.css?v=1">
+<script src="/dashboard/wos-contract-draft.js?v=1"></script>
 <script src="/dashboard/workspace/components.js?v=7"></script>
 <link rel="stylesheet" href="/dashboard/wos-lead-contact.css?v=3">
 <script src="/dashboard/wos-lead-contact.js?v=4"></script>

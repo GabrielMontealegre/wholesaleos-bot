@@ -2,9 +2,10 @@
 
 ## Owner Priority Reset D-070 (#604 / #605)
 
-Q0 Safety/defaults (max3subPRs): Q0a unsafe pulls/autogen/closing choices IN PROGRESS; Q0b individual contract buyer/empty earnest money/real-deal picker TODO; Q0c test-buyer visibility without deleting records TODO.
+Q0 Safety/defaults (max3subPRs): Q0a DONE #607; Q0b individual contract buyer/empty earnest money/real-deal picker IN PROGRESS; Q0c test-buyer visibility without deleting records TODO.
 Q1 Plausible property leads first; junk retained blocked with reasons. TODO.
 Q2 Workable foreclosure notices and requested market profiles, D-018 unchanged. TODO.
+Q2b Owner Call Desk #608 (D-071): after Q2, before Q3; source-backed owner ranking and operator-browser research, no autonomous calls/person-check bypass. TODO.
 Q3 Consistent real buyer matching. TODO.
 Q4 Fresh Today deals and sourced money; preliminary two-comp labels retained. TODO.
 Q5 Source-bound seller/agent email links and readable messages. TODO.
@@ -14,7 +15,8 @@ Q8 Full #599 buyer panel/map/volume counters. TODO.
 Q9 Fluid DealPeak-aligned design. TODO.
 569k+/597 PAUSED until Q1-Q4 DONE; later card/design/B28-B35 work waits. Full569/599 NOT DONE; red605/606 unmerged and frozen. Architect QA is separate; Codex does not read private production content, import real data, send messages or change PIN lock-off.
 Q0a ASSUMED: AGENTS4(b) permits pinning the queue test's initial clock before its fixed sale date; no assertion, runtime lifecycle/contact gate or date authority changed. Hosted606379/1/0 retained; no retry/waiver.
-Q0a 2026-12-02: focused unit/queue/UI1366/400/412 PASS; first local379/1/0 (pipeline-price-entry-ui Today link timeout, cause unverified), no retry/assertion/timeout edit; first hosted gate and deployment pending, not DONE.
+Q0a #607 RELEASED57e67b1: first hosted46814122339 PASS380/0/0, automatic8217431918 SUCCESS, public health200/exact dashboard/app/profit5/pipereview5/help5/glossary2 PASS; no private reads/auth controls; local379/1/0 retained, cause unverified, no retry/waiver.
+Q0b: focused/model/legacy/UI3sizes/light PASS; first local370/12/0 retained; exact two-asset inventory correction, unchanged checker, corrected full382/0/0 PASS; prior UI timeouts passed unchanged without causal claim; first hosted/deployment pending, not DONE.
 
 VERIFIED RECOVERY 2026-12-01 UTC: docs-only598 merge164db6c passed hosted378/0/0,
 but auto wait96596 exceeded15minutes. Deployment success/cause unverified; no
