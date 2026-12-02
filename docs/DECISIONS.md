@@ -1750,6 +1750,18 @@ until the later writer slice. Existing8field envelopes/history/actors unchanged.
 No migration,deletion,contact-to-reply inference or new operator gate.
 --AGENTS safety/data truth and D064/457--2026-10-27.
 
+## D-070 - Fix the app end to end, in this order; pause the 569k+ card slices (Architect, on Gabriel's order, 2026-12-01)
+
+Gabriel, after a button-by-button test of production found 98 problems (issue #604): "Go and fix everything. You decide what to fix first." His goal: one or two deals that make money every day, 100 first contacts a day, 100 new leads a day.
+
+Decision (architect):
+1. The order is the "OWNER PRIORITY RESET" block at the top of docs/BACKLOG.md: Q0 to Q8. Work it top to bottom before anything else in the backlog.
+2. PAUSE the 569k and later Deal Desk card slices and #597 (money-ordering contract) until Q1-Q4 are DONE. 569j stays released. #570 and B-28 to B-35 wait behind Q8.
+3. Gates are lighter for these items: one PR per Q item (split into at most 3 sub-PRs if needed), full suite green, deploy, one read-only check plus desktop and 400-wide screenshots. Do not write multi-paragraph verification records into BACKLOG.md or DECISIONS.md: one line per item (status, PR link, verification result). The long records above are history.
+4. Safety invariants in AGENTS.md section 5 are unchanged. Nothing is deleted: junk rows move to a lane with a reason.
+5. D-069 (PIN lock off) is Gabriel's choice and stays; do not re-enable it.
+6. Q9 (Gabriel, same day): the app must look and feel like the DealPeak prototype and be fluid. After each Q item, the architect re-tests production button by button, including send buttons on test records that only reach montsan.rei@gmail.com, as many passes as needed until it is clean.
+
 ## D-069 - PIN lock off on the hosted app, temporarily (Gabriel, 2026-11-22)
 
 Gabriel was locked out (forgotten PIN) and ordered the lock removed "until we finish". He was told once that
