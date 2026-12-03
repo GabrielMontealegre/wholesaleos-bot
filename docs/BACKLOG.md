@@ -2,8 +2,14 @@
 
 ## Owner Priority Reset D-070 (#604 / #605)
 
+Q1 #619 ACTIVE: first full local pre-check387/3/0 total390 retained (server-health, approval popup and Today-action waits; causes unverified), new/original Q1 tests passed. Final traced locality-alias/Calendar-exception correction focused unit/UI3sizes PASS; six masked synthetic captures inspected, first exact-head hosted gate pending. No old assertion/timeout/test edit or failed-original/full rerun.
+
+Run2026-12-02UTC: architect612 answer7360567606 accepts courthouse aggregate QA (reported 0/300,232 retained; not independently read by Codex). Q1 stays OPEN for #619 heading/locality parity, then close612+614 and markQ1DONE after green release. #613 follows, then fullQ2 includes620, thenQ2b608;621 staysQ7. No private production reads or reordered work.
+
+Run2026-12-02UTC: Q1 follow-up #617 RELEASED560eebd, first hosted388/0/0/automatic/public proof PASS; missing-CI question618 resolved, private acceptance waits architect612; no Q1 DONE or613/Q2 reorder.
+
 Q0 Safety/defaults (max3subPRs): Q0a DONE #607; Q0b DONE #609; Q0c DONE #610.
-Q1 REOPENED #612/#614: courthouse origins/headings blocked, valid street forms retained; fix before #613 then Q2.
+Q1 implementation #612/#614 RELEASED #617; architect courthouse acceptance met, #619 heading/locality regression ACTIVE before Q1 DONE, then #613 before Q2.
 Q2 Workable foreclosure notices and requested market profiles, D-018 unchanged. TODO.
 Q2b Owner Call Desk #608 (D-071): after Q2, before Q3; source-backed owner ranking and operator-browser research, no autonomous calls/person-check bypass. TODO.
 Q3 Consistent real buyer matching. TODO.
@@ -20,7 +26,7 @@ Q0b #609 RELEASED7b6f5e3: corrected local382/0/0 and first hosted46833832985 PAS
 Q0c #610 RELEASEDf677d74: corrected local384/0/0 and first hosted46862207074 PASS384/0/0, automatic8223683156 SUCCESS, public health200/exact dashboard/app PASS; auth/private controls unchecked; first local381/3/0 retained, prior auth failure causes unverified.
 Q1 #611 RELEASED478a26e: local/first hosted46883846454 PASS386/0/0, auto8226724534/public health200/exact dashboard/app PASS; acceptance reopened by architect #612/#614, production QA counts not independently verified; private/auth controls unchecked.
 Q2a #616 FROZEN head952a48a: corrected local387/0/0, first hosted46903452739 FAILED386/1/0 contract UI state comparison; cause unverified/no retry/merge; Q1 fixes and #613 first, full Q2 still TODO.
-Q1 #612/#614: shared pure source/shape guard, synthetic44=1verified/27plausible/16blocked and actual UI3sizes PASS; first local387/1/0 retained (Dashboard mount-order timeout, cause unverified/no rerun/assertion edit); new tests PASS, first hosted/deploy pending, acceptance not DONE.
+Q1 #617 RELEASED560eebd: first automatic hosted46925105532 attempt1 PASS388/0/0, auto8233102987 SUCCESS, public health200/exact dashboard/app/propertyshape1 PASS(auth/private controls unchecked); local387/1 retained cause unverified/no retry; private acceptance612 still open, no Q1 DONE.
 
 VERIFIED RECOVERY 2026-12-01 UTC: docs-only598 merge164db6c passed hosted378/0/0,
 but auto wait96596 exceeded15minutes. Deployment success/cause unverified; no
