@@ -73,7 +73,7 @@ function change(store,id,input,{now,operatorId}){
 function actionAllowed(req){
  try{const origin=new URL(req.get('origin')),expected=new URL(req.protocol+'://'+req.get('host')).origin;return origin.origin===expected&&origin.href===origin.origin+'/'&&req.get('X-WOS-Buyer-Test-Action')==='1';}catch(_){return false;}
 }
-function register(app,{db,requireAdmin,requireSignedAdmin,canManage,limiter=(req,res,next)=>next(),now=()=>new Date().toISOString()}){
+function register(app,{db,requireAdmin,requireSignedAdmin,canManage,signInAvailable=()=>false,limiter=(req,res,next)=>next(),now=()=>new Date().toISOString()}){
  const route='/api/dashboard/buyer-test-records',express=require('express');
  const known=new Set(['clock_invalid','flag_invalid','audit_invalid','store_invalid','request_invalid','not_found','identity_conflict','actor_invalid','revision_changed','other_markers','history_full']);
  function error(res,e){const suffix=String(e?.code||'').replace(/^buyer_test_/,'');res.status(known.has(suffix)?e.status||400:503).json({code:known.has(suffix)?e.code:'buyer_test_unavailable'});}
@@ -90,6 +90,10 @@ function register(app,{db,requireAdmin,requireSignedAdmin,canManage,limiter=(req
    if(!req.is('application/json'))return res.status(415).json({code:'buyer_test_json_required'});
    limiter(req,res,()=>express.json({strict:true,limit:2048})(req,res,e=>e?res.status(e.type==='entity.too.large'?413:400).json({code:'buyer_test_request_invalid'}):next()));
   });
+ });
+ app.get(route+'/capabilities/current',(req,res)=>{
+  if(Object.keys(req.query).length)return res.status(400).json({code:'buyer_test_request_invalid'});
+  res.json({can_manage:canManage(req,res)===true,sign_in_available:signInAvailable()===true});
  });
  app.get(route,(req,res)=>{
   if(!canManage(req,res))return res.json({can_manage:false,items:[],total:null,offset:0,has_more:false});
