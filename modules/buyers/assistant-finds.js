@@ -286,7 +286,7 @@ function update(store, id, input, { now, operatorId }) {
 
 function listFinds(store, { now }) {
   const dealViews=require('./deal-fit-view').build(store,{now});
-  const items = (store.buyers || []).filter((buyer) => buyer.assistant_find).map((buyer) => ({
+  const items = (store.buyers || []).filter((buyer) => buyer.assistant_find&&!require('./buyer-record-visibility').isTestRecord(buyer)).map((buyer) => ({
     id: buyer.id, ...buyer.assistant_find, record_ref: activity.reference(buyer), email_subject: buyer.record_ref ? '[' + buyer.record_ref + '] Buyer enquiry' : '',
     trust_label: buyer.assistant_find.approval === 'approved' ? 'Verified source - approved by operator' : 'Imported - not verified',
     buyer_type_view: buyerType.view(buyer.assistant_find),

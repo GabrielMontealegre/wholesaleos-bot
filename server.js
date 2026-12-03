@@ -187,9 +187,12 @@ app.use('/api/dashboard/ask-workspace', require('./modules/agents/ask-workspace'
   requireAdmin, require('./modules/agents/ask-workspace').requireReadPayload);
 app.use('/api/dashboard/sourced-matches', require('./modules/buyers/sourced-match-routes').noStore,
   requireAdmin, require('./modules/buyers/sourced-match-routes').requireReadPayload);
+require('./modules/buyers/buyer-test-records').register(app,{db,requireAdmin,requireSignedAdmin:requireSignedContactAdmin,
+  canManage:contactSummaryAuthorized,limiter:(req,res,next)=>apiLimiter(req,res,next)});
 app.use(express.json({ strict: false, limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(express.text({ limit: '100mb', type: 'text/plain' }));
+app.use('/api/buyers',require('./modules/buyers/buyer-test-records').protectLegacy);
 
 // Dashboard API requests are same-origin; no cross-origin wildcard is needed.
 // Ã¢ÂÂÃ¢ÂÂ Serve dashboard static files Ã¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂÃ¢ÂÂ

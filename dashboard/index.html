@@ -9932,7 +9932,7 @@ function renderSettings() {
 function showModal(html) {
   document.getElementById('modal-content').innerHTML = html;
   document.getElementById('modal-overlay').style.display = 'flex';
-  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review]')) return;
+  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review],[data-buyer-test-panel]')) return;
   // Deal Timeline DOM injection
   setTimeout(function(){
     var _l2=APP.leads.find(function(x){return x.id===leadId;});
@@ -16224,7 +16224,7 @@ function renderSettings() {
 function showModal(html) {
   document.getElementById('modal-content').innerHTML = html;
   document.getElementById('modal-overlay').style.display = 'flex';
-  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review]')) return;
+  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review],[data-buyer-test-panel]')) return;
   // Deal Timeline DOM injection
   setTimeout(function(){
     var _l2=APP.leads.find(function(x){return x.id===leadId;});
@@ -26609,6 +26609,7 @@ function renderCommandBuyers(){
       (b.strategy?'<div><span style="color:#64748b">Strategy:</span> <strong>'+dealCallSafeText(b.strategy)+"</strong></div>":"")+
       '</div>'+
       '<div style="display:flex;gap:6px;justify-content:flex-end">'+
+      (typeof window==='object'&&window&&window.wosBuyerTestRecords?window.wosBuyerTestRecords.cardAction(b.id):'')+
       '<button class="btn btn-sm" style="background:#f5f5f7;font-size:11px" data-buyer-id="'+dealCallSafeText(b.id)+'" onclick="editBuyer(this.dataset.buyerId)">Edit</button>'+
       '<button class="btn btn-dark btn-sm" style="font-size:11px" data-buyer-id="'+dealCallSafeText(b.id)+'" onclick="sendDealsToOneBuyer(this.dataset.buyerId)">Send</button>'+
       '</div></div>';
@@ -26621,6 +26622,7 @@ function renderCommandBuyers(){
   return '<div data-buyer-list style="max-width:1180px;min-width:0">'+
     '<style>[data-buyer-list] .buyer-list-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}[data-buyer-list] .buyer-list-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}[data-buyer-list] .buyer-list-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}[data-buyer-list] .buyer-list-counts>div{min-width:0;overflow-wrap:anywhere}@media(max-width:700px){[data-buyer-list] .buyer-list-layout{grid-template-columns:minmax(0,1fr)}[data-buyer-list] .buyer-list-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>'+
     '<p data-buyer-test-count role="status" style="overflow-wrap:anywhere">Stored test records withheld: '+(Number.isSafeInteger(APP._withheldTestBuyers)&&APP._withheldTestBuyers>=0?APP._withheldTestBuyers:'Not measured')+'. Cached test records withheld: '+visibility.withheld_test_records+'. Records are retained, not deleted.</p>'+
+    (typeof window==='object'&&window&&window.wosBuyerTestRecords?window.wosBuyerTestRecords.toolbar():'')+
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:16px"><div><div style="font-size:20px;font-weight:900;color:#111827">Buyers</div><div style="font-size:12px;color:#64748b;font-weight:800;margin-top:3px">Gabriel buyer list. Templates and buy box rules stay secondary and are not counted as verified buyers.</div></div><div style="display:flex;gap:8px"><button class="btn btn-dark" onclick="openAddBuyer()">+ Add Buyer</button><button class="btn btn-sm" style="background:#f5f5f7" onclick="loadMatchingData()">Sync</button></div></div>'+
     (malformedBoxes?'<div style="border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:8px;padding:9px 10px;font-size:12px;font-weight:900;margin-bottom:10px">Buy box data shape warning: expected list, skipped buy box summary.</div>':'')+
     '<div class="buyer-list-counts">'+
@@ -29221,7 +29223,8 @@ function wosRealPullState(stateCode, cardEl) {
 <link rel="stylesheet" href="/dashboard/wos-conversation-cards.css?v=1">
 <script src="/dashboard/wos-match-profit.js?v=5"></script>
 <link rel="stylesheet" href="/dashboard/wos-match-profit.css?v=2">
-<script src="/dashboard/wos-buyers-found.js?v=12"></script>
+<script src="/dashboard/wos-buyer-test-records.js?v=1"></script>
+<script src="/dashboard/wos-buyers-found.js?v=13"></script>
 <script src="/dashboard/wos-help.js?v=5"></script>
 <script src="/dashboard/wos-card-clock.js?v=3"></script>
 <script src="/dashboard/wos-role-chips.js?v=2"></script>

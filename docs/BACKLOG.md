@@ -2,14 +2,18 @@
 
 ## Owner Priority Reset D-070 (#604 / #605)
 
-Q1 #619 ACTIVE: first full local pre-check387/3/0 total390 retained (server-health, approval popup and Today-action waits; causes unverified), new/original Q1 tests passed. Final traced locality-alias/Calendar-exception correction focused unit/UI3sizes PASS; six masked synthetic captures inspected, first exact-head hosted gate pending. No old assertion/timeout/test edit or failed-original/full rerun.
+Q0c #613 ACTIVE afterQ1DONE: generic signed-admin reversible exact test flag + append-only who/when/revision, retained Test records view, no name inference/production-ID targeting. Pure/HTTP and synthetic actual1366/400/412 mark-unmark/count/audit/nonadmin/PIN-off/429-no-retry proof PASS;12 final masked captures INSPECTED. First local pre-check388/5/0 total393 retained. After terminal, fixed own optional buyer hooks assuming window in a no-window VM; unchanged original assertion stays. Other four failures remain cause-unverified. No full retry/original-failure rerun or old assertion/timeout edit. Final corrected-candidate new unit/HTTP/UI tests PASS; first hosted/release pending. No production marking or private verification.
+
+Run2026-12-03UTC: Q1 DONE #622 RELEASED3be0647ca4d832a2a0a7565f9860dfb53640141a, exacthead9d104ad firsthosted46996950486 attempt1 PASS390/0/0, automatic8242150099 SUCCESS/publichealth200/exactdashboard/app/propertyshape2 PASS; auth/private controls unchecked. Architect courthouse acceptance6127360567606 +619 synthetic parity complete;612/614/619 CLOSED. Releasecomment7362818150. Next613 admin reversible test marking, thenfullQ2with620/D071608; full569599 NOTDONE.
+
+Q1 #619 historical pre-check: first local387/3/0 total390 retained (server-health, approval popup and Today-action waits; causes unverified), new/original Q1 tests passed. Final locality-alias/Calendar-exception correction focused unit/UI3sizes PASS; six masked synthetic captures inspected; first exact-head hosted gate and release subsequently passed as recorded above. No old assertion/timeout/test edit or failed-original/full rerun.
 
 Run2026-12-02UTC: architect612 answer7360567606 accepts courthouse aggregate QA (reported 0/300,232 retained; not independently read by Codex). Q1 stays OPEN for #619 heading/locality parity, then close612+614 and markQ1DONE after green release. #613 follows, then fullQ2 includes620, thenQ2b608;621 staysQ7. No private production reads or reordered work.
 
 Run2026-12-02UTC: Q1 follow-up #617 RELEASED560eebd, first hosted388/0/0/automatic/public proof PASS; missing-CI question618 resolved, private acceptance waits architect612; no Q1 DONE or613/Q2 reorder.
 
 Q0 Safety/defaults (max3subPRs): Q0a DONE #607; Q0b DONE #609; Q0c DONE #610.
-Q1 implementation #612/#614 RELEASED #617; architect courthouse acceptance met, #619 heading/locality regression ACTIVE before Q1 DONE, then #613 before Q2.
+Q1 DONE #611/#617/#622; architect courthouse acceptance plus green619 release complete. #613 ACTIVE before Q2.
 Q2 Workable foreclosure notices and requested market profiles, D-018 unchanged. TODO.
 Q2b Owner Call Desk #608 (D-071): after Q2, before Q3; source-backed owner ranking and operator-browser research, no autonomous calls/person-check bypass. TODO.
 Q3 Consistent real buyer matching. TODO.
