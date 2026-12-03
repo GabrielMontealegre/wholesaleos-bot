@@ -50,7 +50,7 @@
     { key: 'san_diego', label: 'San Diego County, CA', city: 'San Diego', county: 'San Diego', state: 'CA' },
     { key: 'los_angeles', label: 'Los Angeles County, CA', city: 'Los Angeles', county: 'Los Angeles', state: 'CA' },
     { key: 'houston', label: 'Houston / Harris, TX (proof lane)', city: 'Houston', county: 'Harris', state: 'TX' }
-  ];
+  ].concat(Array.isArray(window.WOSSourceMarketProfiles) ? window.WOSSourceMarketProfiles : []);
   var selectedMarketKey = readStoredMarketKey();
 
   function readStoredMarketKey() {
@@ -67,6 +67,42 @@
 
   function selectedMarketLabel() {
     return selectedMarket().label;
+  }
+
+  function reviewOnlyMarket() { return selectedMarket().review_only === true; }
+
+  function syncMarketControls(section) {
+    var reviewOnly = reviewOnlyMarket();
+    var run = section.querySelector('#wos-public-deals-run');
+    var auto = section.querySelector('#wos-public-deals-auto');
+    if (run) run.hidden = reviewOnly;
+    if (auto && auto.closest('label')) auto.closest('label').style.display = reviewOnly ? 'none' : 'flex';
+    var note = section.querySelector('[data-source-market-status]');
+    if (note) {
+      note.hidden = !reviewOnly;
+      var text = reviewOnly ? 'Source review pending. Read-only market.' : '';
+      if (note.textContent !== text) note.textContent = text;
+    }
+  }
+
+  function sourceProfileReviewHtml(data) {
+    var profile = data && data.source_profile_review, selected = selectedMarket();
+    var rows = profile && profile.source_profiles;
+    var valid = profile && profile.version === 1 && profile.review_only === true && profile.metadata_only === true &&
+      profile.not_lead_evidence === true && profile.not_contact_permission === true &&
+      profile.market && ['city','county','state'].every(function (key) { return profile.market[key] === selected[key]; }) &&
+      Array.isArray(rows) && rows.length === selected.source_ids.length && new Set(rows.map(function (row) { return row && row.source_id; })).size === rows.length &&
+      rows.every(function (row) {
+        if (!row || selected.source_ids.indexOf(row.source_id) < 0 || row.enabled !== false || row.runnable !== false || row.auto_select !== false || row.should_ingest !== false) return false;
+        try { var url = new URL(row.source_url); return url.protocol === 'https:' && !url.username && !url.password && typeof row.source_name === 'string'; } catch (_) { return false; }
+      });
+    if (!valid) return '<p role="status">Source profile review unavailable. Collection remains unavailable here.</p>';
+    var access = {open:'Previously recorded open access',login:'Operator sign-in required',captcha:'Operator verification required',forbidden:'Access restricted'};
+    return '<section data-source-profile-review style="min-width:0;overflow-wrap:anywhere"><h3 style="font-size:16px;margin:4px 0 8px">' + esc(selected.label) + '</h3><p style="font-size:12px">Live source access: not checked. Sources are not enabled.</p>' + rows.map(function (row) {
+      var checked = typeof row.source_checked_at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.source_checked_at) ? row.source_checked_at : '';
+      var date = checked ? new Date(checked + 'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}) : 'Not recorded';
+      return '<article data-source-profile="' + esc(row.source_id) + '" style="padding:12px 0;border-top:1px solid #d1d5db"><h4 style="font-size:14px;margin:0 0 4px">' + esc(row.source_name) + '</h4><p style="font-size:12px;margin:4px 0">' + esc(access[row.access] || 'Access not reviewed') + '. Saved review: ' + esc(date) + '.</p><p style="font-size:12px;margin:4px 0">' + esc(row.manual_reason || 'Source not enabled.') + '</p><a href="' + esc(row.source_url) + '" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;font-size:13px" title="Open the recorded source index"><img src="/dashboard/workspace/vendor/lucide-1.60.0/arrow-up-right.svg" width="18" height="18" alt="" aria-hidden="true" style="filter:brightness(0) invert(.7)">Source index</a></article>';
+    }).join('') + '</section>';
   }
 
   function selectedMarketStoreKey() {
@@ -195,11 +231,12 @@
   }
 
   function marketSelectHtml() {
-    return '<label style="font-size:12px;color:#374151;display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:100%;">Market ' +
-      '<select id="wos-public-deals-market" style="border:1px solid #cbd5e1;border-radius:7px;padding:6px 8px;background:#fff;color:#111827;font-size:12px;min-width:0;max-width:100%;">' +
+    return '<div style="min-width:0;max-width:100%"><label style="font-size:12px;color:#374151;display:flex;align-items:center;gap:6px;white-space:nowrap;max-width:100%;">Market ' +
+      '<select id="wos-public-deals-market" style="border:1px solid #cbd5e1;border-radius:7px;padding:6px 8px;background:#fff;color:#111827;font-size:12px;min-width:0;max-width:100%;min-height:44px">' +
       MARKET_PRESETS.map(function (market) {
-        return '<option value="' + esc(market.key) + '"' + (market.key === selectedMarketKey ? ' selected' : '') + '>' + esc(market.label) + '</option>';
-      }).join('') + '</select></label>';
+        var label = market.review_only === true ? market.city + ' / ' + market.county : market.label;
+        return '<option value="' + esc(market.key) + '"' + (market.key === selectedMarketKey ? ' selected' : '') + '>' + esc(label) + '</option>';
+      }).join('') + '</select></label><p data-source-market-status hidden style="font-size:12px;margin:4px 0;white-space:normal">Source review pending. Read-only market.</p></div>';
   }
 
   function contactWorkflowControl(row) {
@@ -1993,6 +2030,13 @@
     var body = container.querySelector('.wos-public-deals-body');
     if (!body) return;
     clearSnapshotWatchdog(container);
+    syncMarketControls(container);
+    if (reviewOnlyMarket()) {
+      body.innerHTML = sourceProfileReviewHtml(data);
+      container._wosRenderedData = data;
+      container._wosRenderedNote = lastNote;
+      return;
+    }
     var rows = Array.isArray(data.rows) ? data.rows : [];
     var page = currentPage();
     body.innerHTML = panelsForPage(page, data, rows, note);
@@ -2144,6 +2188,7 @@
   }
 
   function runBatch(container, button) {
+    if (reviewOnlyMarket()) return;
     var batchMarketKey = selectedMarketKey;
     var batchMarket = selectedMarket();
     button.disabled = true;
@@ -2550,6 +2595,7 @@
   }
 
   function refreshLocalHelperStatus(container) {
+    if (typeof reviewOnlyMarket === 'function' && reviewOnlyMarket()) return;
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, 1200) : null;
     fetch(LOCAL_HELPER + '/helper/status', { mode: 'cors', cache: 'no-store', signal: controller && controller.signal })
@@ -2693,6 +2739,10 @@
 
   function mountForCurrentPage() {
     var page = currentPage();
+    if (reviewOnlyMarket() && (!window.APP || window.APP.unlocked !== true || !window.APP.currentUser || window.APP.isAdmin !== true)) {
+      removeSection();
+      return;
+    }
     if (page !== 'dashboard' && page !== 'findme_scout') {
       removeSection();
       return;
@@ -2705,10 +2755,12 @@
     var autoBox = document.getElementById('wos-public-deals-auto');
     var runButton = document.getElementById('wos-public-deals-run');
     var marketSelect = document.getElementById('wos-public-deals-market');
+    syncMarketControls(section);
 
     if (!section._wosContactBound) {
       section._wosContactBound = true;
       section.addEventListener('click', function (event) {
+        if (reviewOnlyMarket() && !(event.target.closest && event.target.closest('.wos-snapshot-retry'))) return;
         var button = event.target && event.target.closest && event.target.closest('.wos-contact-save');
         if (button) saveContactWorkflow(section, button);
         var discoveryButton = event.target && event.target.closest && event.target.closest('.wos-discovery-save');
@@ -2759,7 +2811,11 @@
     if (marketSelect && !marketSelect._wosBound) {
       marketSelect._wosBound = true;
       marketSelect.addEventListener('change', function () {
+        snapshotControllers.forEach(function (controller) { controller.abort(); });
+        snapshotControllers.clear();
+        activeRequestId = ++pendingRequestId;
         storeSelectedMarket(this.value);
+        syncMarketControls(section);
         var cached = dataByMarket[selectedMarketKey];
         lastData = cached ? cached.data : null;
         lastNote = cached ? cached.note : '';
@@ -2781,6 +2837,7 @@
       if (autoBox && !autoBox._wosBound) {
         autoBox._wosBound = true;
         autoBox.addEventListener('change', function () {
+          if (reviewOnlyMarket()) { this.checked = false; return; }
           var box = this;
           fetch(API_RUN.replace('/run', '/auto-run'), {
             method: 'POST',
@@ -2874,6 +2931,7 @@
     phoneReadinessHtml: phoneReadinessHtml,
     routeInvalidated: routeInvalidated,
     selectedMarket: selectedMarket,
+    sourceProfileReviewHtml: sourceProfileReviewHtml,
     storeSelectedMarket: storeSelectedMarket,
     latestUrl: latestUrl,
     snapshotErrorMarkup: snapshotErrorMarkup,

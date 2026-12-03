@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'..'),source=fs.readFileSync(path.join(root,'dashboard/wos-public-deals.js'),'utf8');
+const start=source.indexOf('  function refreshLocalHelperStatus('),end=source.indexOf('  function pairLocalHelper(',start);
+let calls=0,painted=0;
+const helper={LOCAL_HELPER:'http://127.0.0.1:8797',AbortController:undefined,localHelperState:{},normalizedHelperBuild:value=>value,paintLocalHelperStatus(){painted++;},fetch:async url=>{calls++;assert.equal(url,'http://127.0.0.1:8797/helper/status');return {ok:true,json:async()=>({running:true,paired:false,capture_running:false,helper_build:'fixture',helper_protocol_version:1,subject_facts_supported:false,sold_comps_supported:false})};}};
+vm.runInNewContext(source.slice(start,end),helper);
+const routeSource=fs.readFileSync(path.join(root,'modules/research/research-queue-read-route.js'),'utf8'),moduleObject={exports:{}},dependencies=[];
+vm.runInNewContext(routeSource,{module:moduleObject,require(name){dependencies.push(name);if(name==='./deal-board-queue-service')return {latestDealBoardSnapshot:()=>({rows:[]})};if(name==='./lead-contact-brief')return {buildLeadContactBrief:()=>({})};throw Error('unapproved_dependency');}});
+assert.deepEqual(dependencies,['./deal-board-queue-service','./lead-contact-brief'],'default contact projection retains its dependency boundary');
+const server=fs.readFileSync(path.join(root,'server.js'),'utf8');
+const registerStart=server.indexOf('researchQueueReadRoute.registerResearchQueueReadRoutes('),registerEnd=server.indexOf('\n});',registerStart)+4;
+let registered;
+vm.runInNewContext(server.slice(registerStart,registerEnd),{app:{},requireAdminOrAgent(){},contactSummaryAuthorized(){},researchQueueReadRoute:{registerResearchQueueReadRoutes(_app,_auth,options){registered=options;}},require(name){assert.equal(name,'./modules/sources/source-market-profiles');return require('../modules/sources/source-market-profiles');}});
+assert.equal(registered.reviewSourceProfiles,require('../modules/sources/source-market-profiles').reviewForMarket,'actual server injects the canonical pure review');
+(async()=>{
+ helper.refreshLocalHelperStatus({});await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(calls,1);assert.equal(painted,1);assert.equal(helper.localHelperState.running,true,'legacy extracted helper remains usable without the optional review module');
+ helper.reviewOnlyMarket=()=>true;helper.refreshLocalHelperStatus({});await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,1,'new read-only markets do not request helper status');
+ let body,status=200;
+ const response={set(){return this;},status(value){status=value;return this;},json(value){body=value;}};
+ const api=moduleObject.exports;
+ api.createResearchQueueHandler()({query:{}},response);assert.equal(status,200);assert.equal(body.rows.length,0);assert(!Object.hasOwn(body,'source_profile_review'));
+ api.createResearchQueueHandler({readSnapshot:()=>({rows:[{sentinel:'retained'}],source_profile_review:{forged:true}}),reviewSourceProfiles:registered.reviewSourceProfiles})({query:{city:'Atlanta',county:'Fulton',state:'GA'}},response);
+ assert.equal(body.rows[0].sentinel,'retained');assert.equal(body.source_profile_review.source_profiles.length,2);assert.equal(body.source_profile_review.review_only,true);
+ console.log('Q2c compatibility: isolated helper works with optional review absent/blocks when present, original contact projection dependency boundary retained, actual server canonical injection and no forged stored metadata PASS');
+})().catch(error=>{console.error(error.stack);process.exitCode=1;});

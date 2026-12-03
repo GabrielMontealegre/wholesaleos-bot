@@ -19,18 +19,22 @@ function projectContactResponse(snapshot, authorized) {
 function createResearchQueueHandler(options = {}) {
   const read = options.readSnapshot || (input => dealBoardQueueService.latestDealBoardSnapshot(input));
   const authorize = options.authorizeSummary || (() => false);
+  const reviewSources = typeof options.reviewSourceProfiles === 'function' ? options.reviewSourceProfiles : () => null;
   return function researchQueueHandler(req, res) {
     try {
       res.set('Cache-Control', 'no-store');
       const allowed = authorize(req, res) === true;
-      const snapshot = read({
-        market: {
+      const market = {
           city: req.query.city || 'Dallas',
           county: req.query.county || 'Dallas',
           state: req.query.state || 'TX'
-        }
-      });
-      res.json(projectContactResponse(snapshot, allowed));
+      };
+      const snapshot = read({ market });
+      const response = projectContactResponse(snapshot, allowed);
+      delete response.source_profile_review;
+      const sourceReview = reviewSources(market);
+      if (sourceReview) response.source_profile_review = sourceReview;
+      res.json(response);
     } catch (_) {
       res.status(500).json({ ok: false, error: 'Research queue unavailable.', code: 'deal_board_snapshot_read_failed' });
     }
