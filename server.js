@@ -188,7 +188,7 @@ app.use('/api/dashboard/ask-workspace', require('./modules/agents/ask-workspace'
 app.use('/api/dashboard/sourced-matches', require('./modules/buyers/sourced-match-routes').noStore,
   requireAdmin, require('./modules/buyers/sourced-match-routes').requireReadPayload);
 require('./modules/buyers/buyer-test-records').register(app,{db,requireAdmin,requireSignedAdmin:requireSignedContactAdmin,
-  canManage:contactSummaryAuthorized,limiter:(req,res,next)=>apiLimiter(req,res,next)});
+  canManage:contactSummaryAuthorized,signInAvailable:()=>dashboardSession.isConfigured({env:process.env})&&dashboardAuth.adminPinStatus(process.env).status==='configured',limiter:(req,res,next)=>apiLimiter(req,res,next)});
 app.use('/api/leads',require('./modules/leads/notice-review-access')({requireSignedAdmin:requireSignedContactAdmin,limiter:(req,res,next)=>apiLimiter(req,res,next)}));
 app.use(express.json({ strict: false, limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));

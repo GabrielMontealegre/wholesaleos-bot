@@ -4,9 +4,35 @@
  const esc=value=>String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const icon=name=>'<img src="/dashboard/workspace/vendor/lucide-1.60.0/'+name+'.svg" width="20" height="20" style="filter:brightness(0) invert(.85)" alt="" aria-hidden="true">';
  let ticket=0,controller=null,record=null,offset=0,busy=false,focus=null;
+ let capability=null,capabilityRead=null,capabilityActor='',capabilityTicket=0;
  function actor(){const a=root.APP;return a&&a.isAdmin===true&&a.currentUser&&a.currentUser.role==='admin'&&a.unlocked!==false?String(a.currentUser.id||''):'';}
- function cardAction(id){return actor()?'<button type="button" style="min-height:44px;max-width:100%;white-space:normal" data-buyer-test-mark="'+esc(id)+'" title="Mark this retained buyer as a test record">Mark as test record</button>':'';}
- function toolbar(){return actor()?'<button type="button" style="min-height:44px;display:inline-flex;align-items:center;gap:6px" data-buyer-test-list title="Review retained test records">'+icon('list-checks')+'Test records</button>':'';}
+ function currentCapability(){return capabilityActor===actor()?capability:null;}
+ function cardAction(id){return actor()&&currentCapability()?.can_manage===true?'<button type="button" style="min-height:44px;max-width:100%;white-space:normal" data-buyer-test-mark="'+esc(id)+'" title="Mark this retained buyer as a test record">Mark as test record</button>':'';}
+ function toolbarButton(){const label=currentCapability()?.can_manage===false?'Sign in to manage test records':'Test records';return '<button type="button" style="min-height:44px;display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:normal" data-buyer-test-list title="'+label+'">'+icon('list-checks')+label+'</button>';}
+ function toolbar(){if(!actor()){resetCapability();return '';}ensureCapability();return '<span data-buyer-test-toolbar>'+toolbarButton()+'</span>';}
+ function paintCapability(){
+  if(typeof document==='undefined')return;
+  if(currentCapability()?.can_manage!==true)document.querySelectorAll('[data-buyer-test-mark]').forEach(node=>node.remove());
+  document.querySelectorAll('[data-buyer-test-toolbar]').forEach(node=>{node.innerHTML=actor()?toolbarButton():'';});
+ }
+ async function ensureCapability(){
+  const id=actor();if(!id)return null;
+  if(capabilityActor===id&&(capability||capabilityRead))return capabilityRead||capability;
+  capabilityRead?.abort();capability=null;capabilityActor=id;const at=++capabilityTicket,abort=new AbortController();capabilityRead=abort;
+  const timer=setTimeout(()=>abort.abort(),10000);
+  try{
+   const response=await root.fetch(endpoint+'/capabilities/current',{credentials:'include',cache:'no-store',redirect:'error',signal:abort.signal});
+   if(!response.ok)throw Error('Capability unavailable');const result=await response.json();
+   if(actor()!==id||at!==capabilityTicket)return null;
+   capability={can_manage:result.can_manage===true,sign_in_available:result.sign_in_available===true};paintCapability();
+   if(capability.can_manage&&!document.querySelector('[data-buyer-test-panel]')&&['buyers','buyers_found'].includes(root.APP?.page))root.render?.();
+   return capability;
+  }catch(_){if(actor()===id&&at===capabilityTicket){capability={can_manage:false,sign_in_available:false};paintCapability();}return null;}
+  finally{clearTimeout(timer);if(at===capabilityTicket)capabilityRead=null;}
+ }
+ function signInStep(){
+  shell('Test records','<p>A signed admin session is required. No records were loaded.</p>'+(currentCapability()?.sign_in_available===true?'<button type="button" data-buyer-test-signin>'+icon('arrow-up-right')+'Sign in to manage test records</button>':'<p>Secure sign-in is not configured. Ask the owner to configure dashboard sign-in.</p>'));
+ }
  function time(at){const d=new Date(at);return Number.isFinite(d.getTime())?d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Time not recorded';}
  function history(row){return row.history&&row.history.length?'<ul>'+row.history.map(e=>'<li>'+(e.marked?'Marked':'Unmarked')+' by <span class="buyer-test-private">'+esc(e.by)+'</span> - '+esc(time(e.at))+'</li>').join('')+'</ul>':'<p>Earlier review not recorded.</p>';}
  function shell(title,body){
@@ -34,7 +60,7 @@
   const id=actor(),at=++ticket;shell('Test records','<p>Loading retained records...</p>');
   try{
    const result=await request(endpoint+'?offset='+offset);if(!active(id,at))return;
-   if(result.can_manage!==true){shell('Test records','<p>A signed admin session is required. No records were loaded.</p>');return false;}
+   if(result.can_manage!==true){capability={can_manage:false,sign_in_available:currentCapability()?.sign_in_available===true};capabilityActor=id;paintCapability();signInStep();return false;}
    const items=Array.isArray(result.items)?result.items:[];
    shell('Test records','<p>Retained test records: '+esc(result.total)+'.</p>'+items.map(row=>'<article><h3 class="buyer-test-private">'+esc(row.name)+'</h3>'+history(row)+(!row.audit_available?'<p>Review history needs attention before this record can change.</p>':row.other_test_markers?'<p>Other test markers remain on this record.</p>':'')+'<button type="button" data-buyer-test-unmark="'+esc(row.id)+'"'+(!row.can_unmark?' disabled':'')+'>Unmark</button></article>').join('')+(items.length?'':'<p>No test records are stored.</p>')+'<footer><button type="button" data-buyer-test-page="'+Math.max(0,offset-50)+'" title="Previous test records" aria-label="Previous test records"'+(!offset?' disabled':'')+'>'+icon('chevron-left')+'</button><span>Page '+(Math.floor(offset/50)+1)+'</span><button type="button" data-buyer-test-page="'+(offset+50)+'" title="Next test records" aria-label="Next test records"'+(!result.has_more?' disabled':'')+'>'+icon('chevron-right')+'</button><button type="button" data-buyer-test-refresh>Refresh</button></footer>');
    return true;
@@ -45,7 +71,7 @@
   const id=actor(),at=++ticket;shell(marked?'Mark as test record':'Unmark test record','<p>Loading current review...</p>');
   try{
    const result=await request(endpoint+'/'+encodeURIComponent(buyerId));if(!active(id,at))return;
-   if(result.can_manage!==true){shell('Test record review','<p>A signed admin session is required. No record was loaded.</p>');return;}
+   if(result.can_manage!==true){capability={can_manage:false,sign_in_available:currentCapability()?.sign_in_available===true};capabilityActor=id;paintCapability();signInStep();return;}
    record=result.record;
    if(!record||record.id!==buyerId)throw Error('Record unavailable. Refresh before reviewing it again.');
    const allowed=marked?record.can_mark===true:record.can_unmark===true;
@@ -85,7 +111,10 @@
  document.addEventListener('click',event=>{
   const mark=event.target.closest('[data-buyer-test-mark]'),list=event.target.closest('[data-buyer-test-list]'),unmark=event.target.closest('[data-buyer-test-unmark]'),page=event.target.closest('[data-buyer-test-page]'),saveButton=event.target.closest('[data-buyer-test-save]');
   if(event.target.id==='modal-overlay'&&document.querySelector('[data-buyer-test-panel]'))return clear();
-  if(mark||list){focus=mark||list;event.preventDefault();if(mark)openRecord(mark.dataset.buyerTestMark,true);else openList(0);}
+  if(event.target.closest('[data-buyer-test-signin]')){
+   event.preventDefault();if(actor()&&currentCapability()?.sign_in_available===true&&typeof root.showDashboardLogin==='function'){clear();resetCapability();root.showDashboardLogin('Sign in to manage test records.');}return;
+  }
+  if(mark||list){focus=mark||list;event.preventDefault();if(mark)openRecord(mark.dataset.buyerTestMark,true);else if(currentCapability()?.can_manage===false)signInStep();else openList(0);}
   else if(unmark)openRecord(unmark.dataset.buyerTestUnmark,false);
   else if(page)openList(Number(page.dataset.buyerTestPage));
   else if(saveButton)save(saveButton.dataset.buyerTestSave==='mark');
@@ -93,5 +122,6 @@
   else if(event.target.closest('[data-buyer-test-close]'))clear();
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.querySelector('[data-buyer-test-panel]'))clear();});
- root.addEventListener?.('wos:session-ended',clear);
+ function resetCapability(){capabilityTicket++;capabilityRead?.abort();capabilityRead=null;capability=null;capabilityActor='';paintCapability();}
+ root.addEventListener?.('wos:session-ended',()=>{clear();resetCapability();});
 })(typeof window==='object'?window:globalThis);
