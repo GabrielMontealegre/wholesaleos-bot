@@ -2326,7 +2326,8 @@ app.post('/api/preview/free-public-deal-board', requireAdmin, async (req, res) =
 
 // Dashboard research queue: snapshot cache only - never saved leads/Analyzer/Dossier/Pipeline.
 researchQueueReadRoute.registerResearchQueueReadRoutes(app, requireAdminOrAgent, {
-  authorizeSummary: (req, res) => contactSummaryAuthorized(req, res, true)
+  authorizeSummary: (req, res) => contactSummaryAuthorized(req, res, true),
+  reviewSourceProfiles: require('./modules/sources/source-market-profiles').reviewForMarket
 });
 
 app.get('/api/dashboard/research-queue/county-appraisal-preview', requireAdmin, (req, res) => {
