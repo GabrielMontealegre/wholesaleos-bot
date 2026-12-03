@@ -2,7 +2,11 @@
 
 ## Owner Priority Reset D-070 (#604 / #605)
 
-Q0c #613 ACTIVE afterQ1DONE: generic signed-admin reversible exact test flag + append-only who/when/revision, retained Test records view, no name inference/production-ID targeting. Pure/HTTP and synthetic actual1366/400/412 mark-unmark/count/audit/nonadmin/PIN-off/429-no-retry proof PASS;12 final masked captures INSPECTED. First local pre-check388/5/0 total393 retained. After terminal, fixed own optional buyer hooks assuming window in a no-window VM; unchanged original assertion stays. Other four failures remain cause-unverified. No full retry/original-failure rerun or old assertion/timeout edit. Final corrected-candidate new unit/HTTP/UI tests PASS; first hosted/release pending. No production marking or private verification.
+Run2026-12-03UTC: #613 DONE [#623](https://github.com/GabrielMontealegre/wholesaleos-bot/pull/623), merge61f9a3fe14c362d4989369774280fade9d3ae0b4. First hosted47015165789 attempt1 PASS393/0/0, automatic8244425176 SUCCESS, publichealth200/exactdashboard/app/buyertest1/buyersfound13 PASS; auth/private controls unchecked. Twelve masked synthetic captures inspected; generic reversible signed-admin mark/unmark/count/audit acceptance complete. Actual four reported production records were not read or marked by Codex. Releasecomment7365317028;613 CLOSED. First local388/5/0 retained; confirmed own window hook fixed after terminal, all5 pass hosted, other4 local causes remain unverified; no retry/old assertion or timeout edit/environment claim.
+
+Q2 ACTIVE from currentmain61f9a3f on item/q2-market-notice-quality, with #620 acceptance read once: sourced distress records in approved active buyer markets rank before raw no-distress catalog rows on page1; all scoped rows/counts retained, raw rows lower with reason. Production acceptance belongs to architect; reported300 raw rows are not independently verified. Trace before code; no frozen616 runtime carried. Full Q2 still requires workable-notice UI and requested market profiles; D-071 #608 follows fullQ2, not just620.
+
+Q2a building block ACTIVE: new pure acquisition-order model only; no API, UI, active ordering, source profile or writer changes. Existing canonical property/source proof and approved active buyer geography control derived review ranks; raw rows retained with reasons and whole-scope counts. Exact raw source kind, property-bound evidence, current capture/reference and compatible registered profile required; forged cached ranks/market aliases ignored. First local33608 TERMINAL393/1/0 total394, new test PASS; remembered-device-ui remember-login Error cause unverified, no original/full rerun or assertion/timeout edit. After terminal, own callable-type bug reproduced by new negative assertion then fixed; source-bound parsed geography/registered county checks and expanded focused unit PASS. Earlier pre-check is not final-candidate proof; first exact-head hosted/release pending. Q2b must wire both API pre-page and browser re-sort plus workable-notice UI; Q2c requested market profiles. Maximum3 ordered sub-PRs,620/fullQ2 not DONE by this model alone.
 
 Run2026-12-03UTC: Q1 DONE #622 RELEASED3be0647ca4d832a2a0a7565f9860dfb53640141a, exacthead9d104ad firsthosted46996950486 attempt1 PASS390/0/0, automatic8242150099 SUCCESS/publichealth200/exactdashboard/app/propertyshape2 PASS; auth/private controls unchecked. Architect courthouse acceptance6127360567606 +619 synthetic parity complete;612/614/619 CLOSED. Releasecomment7362818150. Next613 admin reversible test marking, thenfullQ2with620/D071608; full569599 NOTDONE.
 
@@ -13,8 +17,8 @@ Run2026-12-02UTC: architect612 answer7360567606 accepts courthouse aggregate QA 
 Run2026-12-02UTC: Q1 follow-up #617 RELEASED560eebd, first hosted388/0/0/automatic/public proof PASS; missing-CI question618 resolved, private acceptance waits architect612; no Q1 DONE or613/Q2 reorder.
 
 Q0 Safety/defaults (max3subPRs): Q0a DONE #607; Q0b DONE #609; Q0c DONE #610.
-Q1 DONE #611/#617/#622; architect courthouse acceptance plus green619 release complete. #613 ACTIVE before Q2.
-Q2 Workable foreclosure notices and requested market profiles, D-018 unchanged. TODO.
+Q1 DONE #611/#617/#622; architect courthouse acceptance plus green619 release complete. #613 DONE #623.
+Q2 Workable foreclosure notices and requested market profiles, D-018 unchanged. ACTIVE; #620 ranking acceptance first, full item not DONE.
 Q2b Owner Call Desk #608 (D-071): after Q2, before Q3; source-backed owner ranking and operator-browser research, no autonomous calls/person-check bypass. TODO.
 Q3 Consistent real buyer matching. TODO.
 Q4 Fresh Today deals and sourced money; preliminary two-comp labels retained. TODO.
