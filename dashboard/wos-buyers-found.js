@@ -2,6 +2,7 @@
 (function (root) {
   var data = null;
   var loading = false;
+  var loadEpoch = 0;
   var error = '';
   var notice = '';
   var filters = { status: '', deal_type: '', area: '', approval: '', buyer_type: '' };
@@ -91,6 +92,7 @@
     return '<article class="bf-card" data-id="' + esc(item.id) + '">' +
       '<div class="bf-card-heading"><h3>' + esc(item.name) + '</h3>'+(statusLabels[item.status]?'<span>' + esc(statusLabels[item.status]) + '</span>':'')+'</div>'+(item.record_ref?'<p class="bf-muted">'+esc(item.record_ref)+'</p>':'') +
       contacts(item)+'<div class="bf-chips">'+typeChip(item)+'</div>'+
+      (root.wosBuyerTestRecords?root.wosBuyerTestRecords.cardAction(item.id):'')+
       '<div class="bf-actions"><button type="button" data-buyer-compose="buyer_buy_box"'+(!item.email||item.approval!=='approved'?' disabled':'')+'>Email this buyer</button><button type="button" data-buyer-section="matches">Send matching deals</button></div>'+
       '<div class="bf-tabs" role="tablist" aria-label="Buyer workspace">'+[['box','Buy box'],['matches','Matching deals'],['messages','Messages']].map(function(tab){return '<button type="button" role="tab" aria-selected="'+(section===tab[0])+'" data-buyer-section="'+tab[0]+'">'+tab[1]+'</button>';}).join('')+'</div>'+
       '<section class="bf-workspace-section"'+(section!=='box'?' hidden':'')+'><label>Buyer type<select data-edit-buyer-type>'+options(buyerTypes,item.buyer_type_view&&item.buyer_type_view.kind||item.buyer_type||'unknown','Choose type')+'</select></label><button type="button" data-action="type">Save buyer type</button>'+
@@ -149,6 +151,7 @@
       '<label>Buyer type<br><select data-filter="buyer_type">'+options(buyerTypes,filters.buyer_type,'All buyer types')+'</select></label>'+
       '<label>State or metro<br><input data-filter="area" value="' + esc(filters.area) + '" placeholder="State or metro"></label></div>' +
       '<p class="bf-muted">'+esc(payload&&payload.last_import_at?'Last imported '+sourceTime(payload.last_import_at):'Import time not recorded')+'</p>'+
+      (root.wosBuyerTestRecords?root.wosBuyerTestRecords.toolbar():'')+
       '<div class="bf-message' + (error ? ' bf-error' : '') + '" role="status">' + esc(error || notice) + '</div>' +
       (selectedId ? '<button data-clear-record-selection>Show all buyers</button>' : '') + importPanel() +
       (payload ? (shown.length ? '<div class="bf-grid">' + shown.map(function (item) { return card(item, drafts[item.id]); }).join('') + '</div>' : '<p>' + (items.length ? 'No buyers match these filters.' : 'No buyers found yet. Public-post finds from your assistant will appear here.') + '</p>') : '<p>' + (error ? 'Buyer finds are unavailable.' : 'Loading buyer finds...') + '</p>') + '</div>';
@@ -172,16 +175,23 @@
   function load() {
     if (loading || !document.getElementById('wos-buyers-found')) return;
     loading = true;
+    var epoch=++loadEpoch;
     return fetch('/api/dashboard/buyers-found', { cache: 'no-store' }).then(function (response) {
       if (!response.ok) throw new Error(response.status === 401 ? 'Sign in to view buyer finds.' : 'Could not load buyer finds.');
       return response.json();
-    }).then(function (payload) { data = payload; error = ''; }).catch(function (caught) { error = caught.message; })
-      .finally(function () { loading = false; paint(); });
+    }).then(function (payload) { if(epoch!==loadEpoch)return;data = payload; error = ''; }).catch(function (caught) { if(epoch===loadEpoch)error = caught.message; })
+      .finally(function () { if(epoch!==loadEpoch)return;loading = false; paint(); });
   }
   root.renderBuyersFound = function () { setTimeout(load, 0); return '<section id="wos-buyers-found">' + markup(data) + '</section>'; };
   root.openBuyerFind = function(id) { selectedId=id;section='box';root.navigate('buyers_found',null); };
   if (typeof module !== 'undefined' && module.exports) module.exports = { markup: markup, card: card, detailedCard: detailedCard };
   if (typeof document === 'undefined') return;
+  function clearBuyerReviewCache(){
+    loadEpoch++;loading=false;data=null;selectedId='';drafts={};messageState={};
+    Object.keys(messageReads).forEach(function(id){messageReads[id]++;});
+  }
+  root.addEventListener('wos:buyer-test-record-changed',function(){clearBuyerReviewCache();load();});
+  root.addEventListener('wos:session-ended',function(){clearBuyerReviewCache();paint();});
   document.addEventListener('keydown', function (event) {
     if (!event.target.matches('#wos-buyers-found [data-buyer-card-open]') || !['Enter', ' '].includes(event.key)) return;
     event.preventDefault();
