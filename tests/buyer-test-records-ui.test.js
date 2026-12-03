@@ -1,4 +1,5 @@
 'use strict';
+const {installDashboardStartupBarrier,waitForDashboardStartup}=require('./helpers/dashboard-startup');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),express=require('express');
 const {probeProcessSpawn}=require('./helpers/process-capability'),{createFixtureApp}=require('../scripts/verify-marketplace-ui'),{launchChromiumWithResolvedBrowser}=require('../modules/research/playwright-browser-resolver');
 const review=require('../modules/buyers/buyer-test-records'),visibility=require('../modules/buyers/buyer-record-visibility'),fit=require('../modules/buyers/buyer-fit'),ops=require('../modules/research/operational-lead-eligibility'),finds=require('../modules/buyers/assistant-finds');
@@ -47,8 +48,10 @@ const raw={users:[{id:'fixture-admin',role:'admin'}],buyers:[
    try{await page.screenshot({path:path.join(dir,'synthetic-'+name+'-'+width+'.png')});}
    finally{await page.evaluate(()=>{for(const {node,style} of window.__buyerTestStyles){if(style===null)node.removeAttribute('style');else node.setAttribute('style',style);}delete window.__buyerTestStyles;});}
   }
+  await installDashboardStartupBarrier(page);
   for(const width of [1366,400,412]){
    store=structuredClone(raw);signed=true;role='admin';await page.setViewportSize({width,height:width===1366?768:915});await page.goto(origin+'/dashboard/');
+   await waitForDashboardStartup(page);
    await page.waitForFunction(()=>APP.unlocked&&APP.currentUser?.role==='admin'&&APP.buyers.some(row=>row.id==='B-find'));
    await page.evaluate(()=>{WOSDashboardAuth.applyAuthenticatedUser(APP,{id:'fixture-admin',role:'admin'});APP.buyboxes=[{active:false}];APP.leads=[];BUYER_LIST_FILTER='';navigate('buyers',null);});
    const root=page.locator('[data-buyer-list]');

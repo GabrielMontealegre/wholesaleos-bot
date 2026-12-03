@@ -3,6 +3,7 @@ const assert=require('node:assert/strict'),path=require('node:path'),fs=require(
 const {probeProcessSpawn}=require('./helpers/process-capability'),{createFixtureApp}=require('../scripts/verify-marketplace-ui');
 const {launchChromiumWithResolvedBrowser}=require('../modules/research/playwright-browser-resolver');
 const eligibility=require('../modules/research/operational-lead-eligibility');
+const {installDashboardStartupBarrier,waitForDashboardStartup}=require('./helpers/dashboard-startup');
 const property={id:'fixture-property',address:'100 Test St, Example City, TX 75001',offer:125000,source_url:'https://county.example.gov/notices/TEST.pdf',source_kind:'official_public_record',source_structured_address_verified:true,source_proof_text:'Property address: 100 Test St, Example City, TX 75001.'};
 property.operational_eligibility=eligibility.classify(property);
 assert.equal(property.operational_eligibility.lane,'working');
@@ -11,6 +12,8 @@ const fixtureRows=[property,{...property,id:'zero-offer',offer:0},{...property,i
  if(!(await probeProcessSpawn()).available){console.log('SKIPPED: Q0 contract draft UI requires process spawn');return;}
  const fixture=createFixtureApp(),server=await new Promise(resolve=>{const s=fixture.app.listen(0,'127.0.0.1',()=>resolve(s));});
  const base='http://127.0.0.1:'+server.address().port,external=[],writes=[],errors=[];let browser;
+ let releaseStartup,startedStartup;
+ let startupGate=Promise.resolve();
  try{
   browser=(await launchChromiumWithResolvedBrowser(require('playwright'),{headless:true})).browser;const context=await browser.newContext();
   await context.route('**/*',async route=>{const r=route.request(),u=new URL(r.url());
@@ -18,21 +21,27 @@ const fixtureRows=[property,{...property,id:'zero-offer',offer:0},{...property,i
    if(u.origin==='http://127.0.0.1:8797'&&u.pathname==='/helper/status')return route.fulfill({json:{paired:false}});
    if(!r.url().startsWith(base+'/')){external.push(u.host);return route.abort();}
    if(!['GET','HEAD'].includes(r.method())){writes.push(u.pathname);return route.abort();}
-   if(u.pathname==='/api/leads')return route.fulfill({json:{leads:fixtureRows,total:fixtureRows.length}});
+   if(u.pathname==='/api/leads'){if(startedStartup)startedStartup();await startupGate;return route.fulfill({json:{leads:fixtureRows,total:fixtureRows.length}});}
    return route.continue();
   });
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.stack));
+  await installDashboardStartupBarrier(page);
   async function capture(name,width){if(!process.argv.includes('--screenshots'))return;const dir=path.join(__dirname,'../docs/screens/2026-12-02-q0-contract-drafts');fs.mkdirSync(dir,{recursive:true});await page.mouse.move(0,0);await page.screenshot({path:path.join(dir,'synthetic-'+name+'-'+width+'.png'),maskColor:'#31343a',mask:[page.locator('.contract-private'),page.locator('#cf-lead'),page.locator('#cf-buyer'),page.locator('#cf-seller')]});}
   async function open(){await page.getByRole('button',{name:'New draft',exact:true}).click();await page.locator('[data-contract-editor]').waitFor();}
   async function review(){await page.getByRole('button',{name:'Review worksheet',exact:true}).click();await page.locator('[data-contract-preview] pre').waitFor();assert.equal(await page.locator('[data-contract-source]').getAttribute('href'),property.source_url);assert.equal(await page.locator('[data-contract-source]').getAttribute('rel'),'noopener noreferrer');await page.locator('[data-contract-reviewed]').check();}
   for(const width of [1366,400,412]){
+   startupGate=new Promise(resolve=>{releaseStartup=resolve;});
+   const startupStarted=new Promise(resolve=>{startedStartup=resolve;});
    const height=width===1366?768:915;await page.setViewportSize({width,height});await page.goto(base+'/dashboard/');
+   await startupStarted;releaseStartup();
+   await waitForDashboardStartup(page);
    await page.evaluate(rows=>{
     APP.leads=rows;
     APP.contracts=[{id:'historic',operator_id:APP.currentUser.id,address:'Synthetic historic <img onerror="window.__draftXss=true">',buyer:'Historic party',status:'Historical record'}];
     localStorage.setItem('montsan_contracts',JSON.stringify(APP.contracts));window.__draftCopy='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.__draftCopy=value;}}});navigate('contracts',null);
    },fixtureRows);
    const before=await page.evaluate(()=>({leads:JSON.stringify(APP.leads),calendar:JSON.stringify(APP.calendar),historic:JSON.stringify(APP.contracts[0])}));
+   console.log('Deterministic startup proof: held lead responses, then settled startup hydration before installing fixture and taking unchanged save baseline.');
    await capture('list',width);await open();
    assert.equal(await page.locator('#modal-content [data-panel-dismiss]').count(),1,'one shared-compatible close control');
    assert.equal(await page.locator('#cf-buyer').inputValue(),'Gabriel Montealegre and/or assigns');assert.equal(await page.locator('#cf-buyer').getAttribute('readonly'),'');

@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {probeProcessSpawn}=require('./helpers/process-capability'),{createFixtureApp}=require('../scripts/verify-marketplace-ui');
 const {launchChromiumWithResolvedBrowser}=require('../modules/research/playwright-browser-resolver');
+const {installDashboardStartupBarrier,waitForDashboardStartup}=require('./helpers/dashboard-startup');
 const rows=[{id:'visible',name:'Fixture visible buyer',matching_eligible:true,phone:'555-0100'},
  {id:'unproven',name:'Synthetic Materials Buyer',matching_eligible:false,test:'true'},
  {id:'hidden-one',name:'WITHHELD PRIVATE FIXTURE ONE',test:true,matching_eligible:true},
@@ -24,8 +25,10 @@ const rows=[{id:'visible',name:'Fixture visible buyer',matching_eligible:true,ph
    return route.continue();
   });
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.stack));
+  await installDashboardStartupBarrier(page);
   for(const width of [1366,400,412]){
    await page.setViewportSize({width,height:width===1366?768:915});await page.goto(base+'/dashboard/');
+   await waitForDashboardStartup(page);
    await page.evaluate(rows=>{
     APP.buyers=rows;
     APP._withheldTestBuyers=3;APP.buyboxes=[{active:false}];APP.leads=[];BUYER_LIST_FILTER='';navigate('buyers',null);
