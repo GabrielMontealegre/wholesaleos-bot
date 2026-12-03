@@ -189,6 +189,7 @@ app.use('/api/dashboard/sourced-matches', require('./modules/buyers/sourced-matc
   requireAdmin, require('./modules/buyers/sourced-match-routes').requireReadPayload);
 require('./modules/buyers/buyer-test-records').register(app,{db,requireAdmin,requireSignedAdmin:requireSignedContactAdmin,
   canManage:contactSummaryAuthorized,limiter:(req,res,next)=>apiLimiter(req,res,next)});
+app.use('/api/leads',require('./modules/leads/notice-review-access')({requireSignedAdmin:requireSignedContactAdmin,limiter:(req,res,next)=>apiLimiter(req,res,next)}));
 app.use(express.json({ strict: false, limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(express.text({ limit: '100mb', type: 'text/plain' }));
@@ -1362,6 +1363,11 @@ function buildLeadIntakeStatus(leads, filtered) {
 
 app.get('/api/leads', (req, res) => {
   try {
+    const noticeOnly = Object.hasOwn(req.query,'workable_notice') && req.query.workable_notice === '1';
+    if (Object.hasOwn(req.query,'workable_notice') && !noticeOnly) return res.status(400).json({code:'NOTICE_REVIEW_OPTION_INVALID'});
+    var contactSummaryAllowed = contactSummaryAuthorized(req, res);
+    if (noticeOnly && !contactSummaryAllowed) return res.status(401).json({code:'SESSION_REQUIRED'});
+    if (typeof res.set === 'function') res.set('Cache-Control','no-store');
     const leads = db.getLeads();
     const { status, county, category, sort, state, source_type, workflow, top300, dallas_verified, dallas_sheriff_verified, operational_mode, region_mode, mode, metro, queue } = req.query;
     let filtered = leads;
@@ -1436,9 +1442,20 @@ app.get('/api/leads', (req, res) => {
     filtered = filtered.slice().sort((a,b)=>propertyByLead.get(a).rank-propertyByLead.get(b).rank);
     const propertyQualityCounts = {total:filtered.length,verified:0,plausible:0,blocked:0,reasons:{}};
     for(const lead of filtered){const q=propertyByLead.get(lead);propertyQualityCounts[q.status]++;if(q.status==='blocked')propertyQualityCounts.reasons[q.reason]=(propertyQualityCounts.reasons[q.reason]||0)+1;}
+    let acquisitionBuyers = [], buyerScopeAvailable = false;
+    try {
+      const buyerData = typeof db.readDBStrict === 'function' ? db.readDBStrict() : typeof db.getBuyerList === 'function' ? db.getBuyerList() : null;
+      if (buyerData && (buyerData.buyers === undefined || Array.isArray(buyerData.buyers))) { acquisitionBuyers = buyerData.buyers || []; buyerScopeAvailable = true; }
+    } catch (_) {}
+    const reviewClock = new Date();
+    const reviewNow = reviewClock.toISOString();
+    const reviewToday = [reviewClock.getFullYear(),String(reviewClock.getMonth()+1).padStart(2,'0'),String(reviewClock.getDate()).padStart(2,'0')].join('-');
+    const noticeView = contactSummaryAllowed ? require('./modules/leads/notice-review').project(filtered,acquisitionBuyers,{now:reviewNow,today:reviewToday,allRows:leads,properties:propertyByLead}) : null;
+    const acquisitionView = noticeView ? noticeView.acquisition : require('./modules/leads/acquisition-order').project(filtered,acquisitionBuyers,{now:reviewNow,properties:propertyByLead});
+    filtered = noticeView ? noticeView.ordered : acquisitionView.ordered;
+    if (noticeOnly) filtered = filtered.filter(lead=>noticeView.byLead.get(lead).eligible);
     var requestedOffset = parseLeadListOffset(req.query.offset);
     var pageLeads = filtered.slice(requestedOffset, requestedOffset + requestedLimit);
-    var contactSummaryAllowed = contactSummaryAuthorized(req, res);
     var safeLeads = pageLeads.map(function(lead) {
       try {
         var enriched = withLeadIntelligence(lead);
@@ -1448,6 +1465,8 @@ app.get('/api/leads', (req, res) => {
         if (isDallasSheriffTaxSaleLeadForList(enriched)) safe.sheriff_tax_sale_acquisition = dallasSheriffTaxSaleAcquisitionStatus(enriched);
         safe.lead_quality = quality;
         safe.property_quality = propertyByLead.get(lead);
+        safe.acquisition_order = {version:1,...acquisitionView.byLead.get(lead)};
+        if (noticeView) safe.notice_review = noticeView.byLead.get(lead); else delete safe.notice_review;
         safe.operational_eligibility = operationalLeads.classify(lead);
         if (contactSummaryAllowed) safe.contact_brief = safeLeadListValue(leadContactBrief.buildLeadContactBrief(lead), 4);
         else delete safe.contact_brief;
@@ -1461,6 +1480,8 @@ app.get('/api/leads', (req, res) => {
         }));
         fallback.lead_quality = fallbackQuality;
         fallback.property_quality = propertyByLead.get(lead);
+        fallback.acquisition_order = {version:1,...acquisitionView.byLead.get(lead)};
+        if (noticeView) fallback.notice_review = noticeView.byLead.get(lead); else delete fallback.notice_review;
         fallback.operational_eligibility = operationalLeads.classify(lead);
         if (contactSummaryAllowed) fallback.contact_brief = safeLeadListValue(leadContactBrief.buildLeadContactBrief(lead), 4);
         else delete fallback.contact_brief;
@@ -1475,6 +1496,13 @@ app.get('/api/leads', (req, res) => {
       leads: safeLeads,
       operational_counts: operationalLeads.counts(leads),
       property_quality_counts: propertyQualityCounts,
+      acquisition_order_version: 1,
+      acquisition_evaluated_at: reviewNow,
+      acquisition_order_counts: acquisitionView.counts,
+      acquisition_buyer_scope_available: buyerScopeAvailable,
+      notice_review_available: contactSummaryAllowed,
+      notice_review_mode: noticeOnly,
+      notice_review_counts: noticeView ? noticeView.counts : undefined,
       total: safeLeads.length,
       totalFiltered: filtered.length,
       totalAll: leads.length,

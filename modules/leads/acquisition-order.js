@@ -93,11 +93,16 @@ function location(row,property){
  if(profile&&(norm(profile.state)!==norm(parsed.state)||text(own(row,'county'))&&norm(own(row,'county')).replace(/\s+county$/,'')!==norm(county).replace(/\s+county$/,'')))return null;
  return {city:parsed.city,state:parsed.state,zip:parsed.zip,county};
 }
-function evaluate(row,ctx){
+function evaluate(row,ctx,properties){
  const out=(rank,reason,kind='')=>({rank,reason,reason_text:REASONS[reason],distress_kind:kind,
   source_kind:'derived_workflow',not_lead_evidence:true,not_contact_permission:true});
  if(!row||typeof row!=='object'||Array.isArray(row)||!dataOnly(row))return out(4,'property_blocked');
- let property;try{property=quality.classify(row);}catch(_){return out(4,'property_blocked');}
+ let property;
+ // Only the current synchronous request's canonical classifier Map may be reused.
+ // Stored/client property_quality is never a cache input.
+ try{property=properties instanceof Map?Map.prototype.get.call(properties,row):null;
+  if(!property||property.source_kind!=='derived_workflow'||property.not_property_proof!==true)property=quality.classify(row);
+ }catch(_){return out(4,'property_blocked');}
  if(property.status==='blocked')return out(4,'property_blocked');
  const evidence=distress(row,ctx.now);
  if(!evidence.declared)return out(2,'no_distress');
@@ -108,11 +113,11 @@ function evaluate(row,ctx){
  return covered?out(0,'distress_in_market',evidence.kind):out(1,ctx.markets.length?'distress_outside_market':'distress_market_unknown',evidence.kind);
 }
 function classify(row,{buyers=[],now}){return evaluate(row,context(buyers,now));}
-function project(rows,buyers,{now}){
+function project(rows,buyers,{now,properties}){
  if(!Array.isArray(rows))throw new TypeError('acquisition_order_rows_invalid');
  const ctx=context(buyers,now),byLead=new Map(),counts={total:rows.length,in_market:0,outside_market:0,market_unknown:0,research:0,property_review:0,reasons:{}};
  for(const row of rows){
-  const state=evaluate(row,ctx);byLead.set(row,state);counts.reasons[state.reason]=(counts.reasons[state.reason]||0)+1;
+  const state=evaluate(row,ctx,properties);byLead.set(row,state);counts.reasons[state.reason]=(counts.reasons[state.reason]||0)+1;
   const key=({distress_in_market:'in_market',distress_outside_market:'outside_market',distress_market_unknown:'market_unknown',market_location_unconfirmed:'market_unknown',no_distress:'research',distress_unconfirmed:'research',property_unconfirmed:'property_review',property_blocked:'property_review'})[state.reason];counts[key]++;
  }
  const ordered=rows.slice().sort((a,b)=>byLead.get(a).rank-byLead.get(b).rank);

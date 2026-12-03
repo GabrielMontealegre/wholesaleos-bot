@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
 const {probeProcessSpawn}=require('./helpers/process-capability'),{createFixtureApp}=require('../scripts/verify-marketplace-ui');
 const {launchChromiumWithResolvedBrowser}=require('../modules/research/playwright-browser-resolver');
+const {installDashboardStartupBarrier,waitForDashboardStartup}=require('./helpers/dashboard-startup');
 const quality=require('../modules/leads/property-quality'),ops=require('../modules/research/operational-lead-eligibility');
 const base={id:'fixture-proof',address:'100 Test St, Example City, TX 75001',city:'Example City',county:'Example',state:'TX',zip:'75001',source_url:'https://county.example.gov/notices/fixture.pdf',source_kind:'official_public_record',source_structured_address_verified:true,source_proof_text:'Property address: 100 Test St, Example City, TX 75001.',status:'New Lead',owner_name:'Column2'};
 const raw=[{...base,id:'fixture-heading',address:'Column2',source_proof_text:'<img src=x onerror="window.__q1Xss=true"> synthetic excerpt'},{...base,id:'fixture-venue',property_address_origin:'sale_venue'},
@@ -25,9 +26,11 @@ const project=rows=>rows.map(row=>({...row,property_quality:quality.classify(row
    return route.continue();
   });
   const page=await context.newPage();page.on('pageerror',error=>errors.push(error.stack));
+  await installDashboardStartupBarrier(page);
   async function capture(name,width){if(!process.argv.includes('--screenshots'))return;const dir=path.join(__dirname,'../docs/screens/2026-12-02-q1-property-quality');fs.mkdirSync(dir,{recursive:true});await page.mouse.move(0,0);await page.screenshot({path:path.join(dir,'synthetic-'+name+'-'+width+'.png'),maskColor:'#31343a',mask:[page.locator('.property-review-private'),page.locator('tr[data-lead-id]>td:nth-child(2)')]});}
   for(const width of [1366,400,412]){
    rows=project(raw);await page.setViewportSize({width,height:width===1366?768:915});await page.goto(origin+'/dashboard/');
+   await waitForDashboardStartup(page);
    await page.evaluate(rows=>{APP.leads=rows;APP.filtered=rows;APP._leadsTotalAll=rows.length;APP._leadsTotalFiltered=rows.length;navigate('leads',null);},rows);
    const review=page.locator('[data-property-review]');await review.waitFor();
    assert.match(await review.locator('[data-property-review-counts]').textContent(),/Loaded records: 4\. Source-proved addresses: 1\. Plausible, not verified: 1\. Blocked for property review: 2\./);

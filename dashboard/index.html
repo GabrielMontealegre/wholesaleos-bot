@@ -9932,7 +9932,7 @@ function renderSettings() {
 function showModal(html) {
   document.getElementById('modal-content').innerHTML = html;
   document.getElementById('modal-overlay').style.display = 'flex';
-  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review],[data-buyer-test-panel]')) return;
+  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review],[data-buyer-test-panel],[data-q2-record]')) return;
   // Deal Timeline DOM injection
   setTimeout(function(){
     var _l2=APP.leads.find(function(x){return x.id===leadId;});
@@ -10623,6 +10623,15 @@ function addListeners() {
   }
 }
 
+function noticeReviewActorKey() {
+  var user=APP.currentUser||{};return String(user.id||'')+'|'+String(user.role||'')+'|'+String(APP.isAdmin===true)+'|'+String(APP.unlocked!==false);
+}
+function cacheLeadNoticeResponse(rows,payload,actor) {
+  if(actor!==noticeReviewActorKey()||rows!==APP.leads)return;
+  if(!payload||payload.acquisition_order_version!==1||payload.notice_review_mode!==(APP._workableNoticeOnly===true)){APP._noticeReviewResponse=null;if(typeof window==='object'&&window.wosNoticeReview)window.wosNoticeReview.clear();return;}
+  APP._noticeReviewResponse={rows:rows,actor:actor,version:1,now:payload.acquisition_evaluated_at,mode:payload.notice_review_mode,available:payload.notice_review_available===true,counts:payload.acquisition_order_counts,reviewCounts:payload.notice_review_counts};
+  if(typeof window==='object'&&window.wosNoticeReview)window.wosNoticeReview.adopt(APP._noticeReviewResponse);
+}
 function leadCountOrFallback() {
   for (var i = 0; i < arguments.length; i++) {
     var value = arguments[i];
@@ -10636,16 +10645,20 @@ function leadCountOrFallback() {
 
 // Full sync from Railway database — runs on init and every 30s
 async function loadLeadsFromAPI() {
+  if(APP._workableNoticeOnly===true)return;
+  const noticeActor=noticeReviewActorKey();
   try {
     // Load leads from correct endpoint
     const leadsRes = await fetch('/api/leads?limit=300&sort=motivation_score');
     if (leadsRes.ok) {
       const data = await leadsRes.json();
+      if(typeof data.notice_review_mode==='boolean'&&data.notice_review_mode!==(APP._workableNoticeOnly===true))return;
       const leads = data.leads || data || [];
       APP._leadsTotalAll = leadCountOrFallback(data.totalAll, data.totalFiltered, leads.length);
       APP._leadsTotalFiltered = leadCountOrFallback(data.totalFiltered, APP._leadsTotalAll, leads.length);
       if (leads.length > 0) {
         APP.leads = leads;
+        cacheLeadNoticeResponse(APP.leads,data,noticeActor);
         APP.filtered = leads;
         save('leads', APP.leads);
         const leadBadge = document.getElementById('nav-lead-count');
@@ -16224,7 +16237,7 @@ function renderSettings() {
 function showModal(html) {
   document.getElementById('modal-content').innerHTML = html;
   document.getElementById('modal-overlay').style.display = 'flex';
-  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review],[data-buyer-test-panel]')) return;
+  if (document.querySelector('[data-contract-editor],[data-contract-sheet],[data-property-record-review],[data-buyer-test-panel],[data-q2-record]')) return;
   // Deal Timeline DOM injection
   setTimeout(function(){
     var _l2=APP.leads.find(function(x){return x.id===leadId;});
@@ -16904,16 +16917,20 @@ function addListeners() {
 
 // Full sync from Railway database — runs on init and every 30s
 async function loadLeadsFromAPI() {
+  if(APP._workableNoticeOnly===true)return;
+  const noticeActor=noticeReviewActorKey();
   try {
     // Load leads from correct endpoint
     const leadsRes = await fetch('/api/leads?limit=300&sort=motivation_score');
     if (leadsRes.ok) {
       const data = await leadsRes.json();
+      if(typeof data.notice_review_mode==='boolean'&&data.notice_review_mode!==(APP._workableNoticeOnly===true))return;
       const leads = data.leads || data || [];
       APP._leadsTotalAll = leadCountOrFallback(data.totalAll, data.totalFiltered, leads.length);
       APP._leadsTotalFiltered = leadCountOrFallback(data.totalFiltered, APP._leadsTotalAll, leads.length);
       if (leads.length > 0) {
         APP.leads = leads;
+        cacheLeadNoticeResponse(APP.leads,data,noticeActor);
         save('leads', APP.leads);
         const leadBadge = document.getElementById('nav-lead-count');
         if (leadBadge) leadBadge.textContent = loadedLeadCount().toLocaleString();
@@ -21234,6 +21251,7 @@ renderDashboard = function() {
 };
 
 function loadMatchingData() {
+  var noticeActor=noticeReviewActorKey();
   return Promise.all([
     fetch('/api/buyers').then(function(r){return r.json();}).catch(function(){return {buyers:[]};}),
     fetch('/api/leads?limit=300&sort=motivation_score').then(function(r){return r.json();}).catch(function(){return {leads:[]};}),
@@ -21246,10 +21264,12 @@ function loadMatchingData() {
     var buyboxPayload = res[2] && Object.prototype.hasOwnProperty.call(res[2], 'buyboxes') ? res[2].buyboxes : res[2];
     APP.buyboxes=Array.isArray(buyboxPayload)?buyboxPayload:[];
     APP.buyboxRecommendations=res[3].recommendations||res[3]||[];
+    if(!APP._workableNoticeOnly){
     APP._leadsTotalAll=leadCountOrFallback(res[1]&&res[1].totalAll,res[1]&&res[1].totalFiltered,ls.length);
     APP._leadsTotalFiltered=leadCountOrFallback(res[1]&&res[1].totalFiltered,APP._leadsTotalAll,ls.length);
     APP._leadIntakeStatus = res[1] && res[1].intake_status ? res[1].intake_status : APP._leadIntakeStatus;
-    if(ls.length){APP.leads=assignRefIds(ls);APP.filtered=APP.leads;}
+    if(ls.length){APP.leads=assignRefIds(ls);APP.filtered=APP.leads;cacheLeadNoticeResponse(APP.leads,res[1],noticeActor);}
+    }
     updateLeadsBadge();
     if(['buyers','matching','review','dashboard'].indexOf(APP.page)>-1) render();
   });
@@ -21329,6 +21349,7 @@ function buildLeadApiUrl(offset) {
   params.set('offset', String(Math.max(0, Number.isFinite(resolvedOffset) ? resolvedOffset : 0)));
   params.set('sort', leadApiSortParam(filters.sort || 'priority'));
   params.set('geography', '1');
+  if(APP._workableNoticeOnly===true)params.set('workable_notice','1');
   if (APP._regionalQueue === 'weak_repair') params.set('queue', 'weak_repair');
   if (filters.state) params.set('state', filters.state);
   if (filters.county) params.set('county', filters.county);
@@ -21349,13 +21370,19 @@ loadLeadsFromAPI=async function(options){
   APP._leadsLoading=true;
   APP._leadsError='';
   var hasExistingLeads = Array.isArray(APP.leads) && APP.leads.length > 0;
+  var noticeActor=typeof noticeReviewActorKey==='function'?noticeReviewActorKey():null,noticeRequest=APP._workableNoticeOnly===true;
+  if(noticeRequest&&(noticeActor===null||typeof cacheLeadNoticeResponse!=='function')){APP._leadsLoading=false;APP._leadsError='Notice review unavailable';return;}
+  if(APP._noticeReadAbort)APP._noticeReadAbort.abort();
+  var noticeAbort=noticeRequest?new AbortController():null;
+  APP._noticeReadAbort=noticeAbort;
+  var noticeDeadline=noticeAbort?setTimeout(function(){noticeAbort.abort();},60000):null;
   if(typeof render==='function'&&APP.page==='leads'&&!hasExistingLeads)render();
   try{
     var requestedOffset = Number(options.offset != null ? options.offset : (APP._leadApiOffset || 0));
-    var lr=await fetch(buildLeadApiUrl(requestedOffset));
+    var lr=await fetch(buildLeadApiUrl(requestedOffset),noticeAbort?{credentials:'include',cache:'no-store',redirect:'error',signal:noticeAbort.signal}:undefined);
     if(!lr.ok) throw new Error('HTTP '+lr.status);
     var ld=await lr.json();
-    if (loadSeq !== APP._leadApiLoadSeq) return;
+    if (loadSeq !== APP._leadApiLoadSeq || noticeRequest!==(APP._workableNoticeOnly===true) || noticeRequest&&noticeActor!==noticeReviewActorKey()) return;
     APP._leadLocationCounts = Array.isArray(ld && ld.location_counts) ? ld.location_counts : [];
     var leads=Array.isArray(ld&&ld.leads)?ld.leads:(Array.isArray(ld)?ld:[]);
     APP._leadsTotalAll=leadCountOrFallback(ld&&ld.totalAll,ld&&ld.totalFiltered,leads.length);
@@ -21367,18 +21394,22 @@ loadLeadsFromAPI=async function(options){
     APP._leadApiPrevOffset=ld&&ld.prev_offset!=null?Number(ld.prev_offset):null;
     APP._leadIntakeStatus = ld && ld.intake_status ? ld.intake_status : APP._leadIntakeStatus;
     APP.leads=typeof assignRefIds==='function'?assignRefIds(leads):leads;
+    if(typeof cacheLeadNoticeResponse==='function')cacheLeadNoticeResponse(APP.leads,ld,noticeActor);
     if(typeof _leadsPage !== "undefined" && (options.resetPage === true || options.offset != null)) _leadsPage = 0;
     if(typeof window.applyLeadToolbarFilters === 'function') window.applyLeadToolbarFilters({silent:true});
     else APP.filtered=APP.leads;
   }catch(e){
+    if(loadSeq!==APP._leadApiLoadSeq)return;
     APP._leadsError=(e&&e.message)?e.message:'Failed to load leads';
+    if(noticeRequest&&typeof window==='object'&&window.wosNoticeReview)window.wosNoticeReview.fail(e&&e.message);
     if(!Array.isArray(APP.leads)) APP.leads=[];
     if(!Array.isArray(APP.filtered)) APP.filtered=APP.leads;
     try{console.error('[leads] load failed',e);}catch(_){}
   }finally{
-    APP._leadsLoading=false;
+    if(noticeDeadline)clearTimeout(noticeDeadline);
+    if(loadSeq===APP._leadApiLoadSeq)APP._leadsLoading=false;
   }
-  try{var br=await fetch('/api/buyers');if(br.ok){var bd=await br.json();APP.buyers=bd.buyers||bd||[];APP._withheldTestBuyers=Number.isSafeInteger(bd.withheld_test_records)&&bd.withheld_test_records>=0?bd.withheld_test_records:null;}}catch(e){}
+  if(!noticeRequest)try{var br=await fetch('/api/buyers');if(br.ok){var bd=await br.json();APP.buyers=bd.buyers||bd||[];APP._withheldTestBuyers=Number.isSafeInteger(bd.withheld_test_records)&&bd.withheld_test_records>=0?bd.withheld_test_records:null;}}catch(e){}
   updateLeadsBadge();
   leadQueueRenderWhenStable();
 };
@@ -25029,7 +25060,11 @@ function leadQueueSortLeads(leads, sortKey) {
   var currentFilters = typeof getLeadToolbarFilters === 'function' ? getLeadToolbarFilters() : {};
   var key = sortKey || (currentFilters.sort || 'priority');
   return (leads || []).slice().sort(function(a, b) {
-    var propertyRank=leadQueuePropertyQuality(a).rank-leadQueuePropertyQuality(b).rank;
+    var ap=leadQueuePropertyQuality(a),bp=leadQueuePropertyQuality(b);
+    if((ap.status==='blocked')!==(bp.status==='blocked'))return ap.status==='blocked'?1:-1;
+    var acquisitionRank=typeof window==='object'&&window.wosNoticeReview?window.wosNoticeReview.compare(a,b,ap,bp):0;
+    if(acquisitionRank)return acquisitionRank;
+    var propertyRank=ap.rank-bp.rank;
     if(propertyRank)return propertyRank;
     var qa = leadQueueQuality(a);
     var qb = leadQueueQuality(b);
@@ -26265,15 +26300,17 @@ function renderLeads() {
 
   var rawAll = Array.isArray(APP.filtered) ? APP.filtered : baseLeads;
   var propertyReview = renderLeadPropertyReview(rawAll);
+  var noticeTools=typeof window==='object'&&window.wosNoticeReview?window.wosNoticeReview.controls():'';
   var quarantined = leadQueuePlaceholderLeads(rawAll);
   var all = leadQueueVisibleLeads(rawAll);
+  if(APP._workableNoticeOnly===true&&!APP._leadsLoading&&!APP._leadsError&&all.length===0&&window.wosNoticeReview)return '<div>'+noticeTools+window.wosNoticeReview.cards([])+'</div>';
   var toolbar = typeof window.renderLeadActionToolbar === 'function' ? window.renderLeadActionToolbar() : '';
   var previewPanel = typeof renderDallasPreviewQueue === 'function' ? renderDallasPreviewQueue() : '';
   var baseTotal = baseLeads.length;
   var total = all.length;
 
   function stateMessage(title, detail) {
-    return '<div>' + toolbar + previewPanel + (APP._leadsError?'':renderLeadIntakeStatusBar()) + propertyReview +
+    return '<div>' + toolbar + noticeTools + previewPanel + (APP._leadsError?'':renderLeadIntakeStatusBar()) + propertyReview +
       '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:24px;text-align:center;background:#fff;color:#1d1d1f">' +
         '<div style="font-size:15px;font-weight:700;margin-bottom:6px">' + leadQueueSafeText(title) + '</div>' +
         '<div style="font-size:12px;color:#86868b;line-height:1.5">' + leadQueueSafeText(detail) + '</div>' +
@@ -26282,7 +26319,7 @@ function renderLeads() {
   }
 
   if (baseTotal === 0 && APP._leadsLoading) {
-    return '<div>' + toolbar + previewPanel + '<div class="loading-spinner"><div class="spinner"></div><div style="font-size:14px;font-weight:600">Loading leads...</div><div style="font-size:12px;margin-top:6px">Fetching your leads...</div></div></div>';
+    return '<div>' + toolbar + noticeTools + previewPanel + '<div class="loading-spinner"><div class="spinner"></div><div style="font-size:14px;font-weight:600">Loading leads...</div><div style="font-size:12px;margin-top:6px">Fetching your leads...</div></div></div>';
   }
   if (baseTotal === 0 && APP._leadsError) {
     return stateMessage('Failed to load leads', 'The dashboard could not hydrate leads from /api/leads. ' + APP._leadsError);
@@ -26343,6 +26380,7 @@ function renderLeads() {
   '</div>';
 
   var statusColors = {'New Lead':'#ff9500','Contacted':'#0071e3','Follow-Up':'#5e5ce6','Qualified':'#34c759','Not Interested':'#86868b','Dead':'#ff3b30','Archived':'#86868b'};
+  if(APP._workableNoticeOnly===true&&typeof window==='object'&&window.wosNoticeReview)return '<div>'+toolbar+noticeTools+pager+window.wosNoticeReview.cards(pageLeads)+(totalPages>1?pager:'')+'</div>';
   var rows = pageLeads.map(function(lead) {
     var id = String(lead.id || '');
     var rid = lead.ref_id || (typeof getDealRefId === 'function' ? getDealRefId(lead) : id);
@@ -26353,7 +26391,7 @@ function renderLeads() {
     var sourceDetail = leadQueueSourceDetail(lead);
     return '<tr style="cursor:pointer;border-bottom:1px solid #f5f5f7;background:' + (isSelected ? '#e8f0fe' : 'transparent') + '" data-lead-id="' + leadQueueAttr(id) + '" data-open-workspace="1" data-open-lead-modal="1" onclick="openLeadModal(this.dataset.leadId)">' +
       '<td style="padding:0;width:44px;text-align:center"><label aria-label="Select lead" onclick="event.stopPropagation()" style="display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;padding:0;margin:0"><input type="checkbox" class="lead-cb" data-id="' + leadQueueAttr(id) + '" ' + (isSelected ? 'checked ' : '') + 'onclick="event.stopPropagation()" onchange="toggleLeadSelection(this.dataset.id,this.checked)" style="width:18px;height:18px;cursor:pointer"></label></td>' +
-      '<td style="padding:9px 8px;font-size:12px;font-weight:700;color:#1d1d1f;max-width:310px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + leadQueueSafeText(address.split(',')[0] || address) + '</td>' +
+      '<td style="padding:9px 8px;font-size:12px;font-weight:700;color:#1d1d1f;max-width:310px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + leadQueueSafeText(address.split(',')[0] || address) + (typeof window==='object'&&window.wosNoticeReview?window.wosNoticeReview.reason(lead):'') + '</td>' +
       '<td style="padding:9px 12px;font-size:10px;white-space:nowrap"><span style="background:#1a1a2e;color:#fff;padding:2px 6px;border-radius:4px;font-weight:700">' + leadQueueSafeText(rid) + '</span></td>' +
       '<td style="padding:9px 8px;font-size:12px">' + leadQueueSafeText(leadQueueState(lead)) + '</td>' +
       '<td title="' + leadQueueAttr(sourceDetail) + '" style="padding:9px 8px;font-size:11px;color:#374151;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><div style="font-weight:800;color:#1f2937">' + leadQueueSafeText(leadQueueTypeSource(lead)) + '</div><div style="font-size:9px;color:#86868b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + leadQueueSafeText([leadQueueCounty(lead), leadQueueState(lead)].filter(Boolean).join(', ') || sourceDetail) + '</div></td>' +
@@ -26380,6 +26418,7 @@ function renderLeads() {
   return '<div>' +
     toolbar +
     renderLeadIntakeStatusBar() +
+    noticeTools +
     previewPanel +
     renderDallasHotList() +
     regionalNotice +
@@ -29227,6 +29266,7 @@ function wosRealPullState(stateCode, cardEl) {
 <script src="/dashboard/wos-buyers-found.js?v=13"></script>
 <script src="/dashboard/wos-help.js?v=5"></script>
 <script src="/dashboard/wos-card-clock.js?v=3"></script>
+<script src="/dashboard/wos-notice-review.js?v=1"></script>
 <script src="/dashboard/wos-role-chips.js?v=2"></script>
 <script src="/dashboard/wos-jv-workflow.js?v=3"></script>
 <script src="/dashboard/wos-jv-desk.js?v=3"></script>
