@@ -27,7 +27,7 @@ app.use(express.json());app.use((req,res,next)=>{parsed++;next();});app.get('/ap
   const before=JSON.stringify(rows);
   let result=await get('?limit=300&sort=priority');assert.equal(result.status,200,result.body.message);assert.equal(result.cache,'no-store');assert.deepEqual(result.body.leads.slice(0,2).map(row=>row.id),[other.id,lead.id]);
   assert.equal(result.body.totalFiltered,322);assert.equal(result.body.totalAll,322);assert.equal(result.body.acquisition_order_counts.total,322);assert.equal(result.body.notice_review_counts.workable,2);assert.equal(result.body.has_more,true);
-  result=await get('?limit=300&offset=300');assert.equal(result.body.leads.length,22);assert(result.body.leads.every(row=>row.acquisition_order.rank===2&&row.notice_review.eligible===false),'stored forged projections are replaced');
+  result=await get('?limit=300&offset=300');assert.equal(result.body.leads.length,22);assert(result.body.leads.every(row=>row.acquisition_order.rank===3&&row.notice_review.eligible===false),'stored forged projections are replaced');
   result=await get('?workable_notice=1&limit=1');assert.equal(result.body.leads.length,1);assert.equal(result.body.totalFiltered,2);assert.equal(result.body.notice_review_counts.total,322);assert.equal(result.body.notice_review_counts.blocked,320);assert.equal(result.body.notice_review_mode,true);assert.equal(result.body.has_more,true);
   result=await get('?limit=2',{'X-Fixture-Signed':''});assert.equal(result.status,200);assert.equal(result.body.notice_review_available,false);assert(!Object.hasOwn(result.body,'notice_review_counts'));assert(result.body.leads.every(row=>!Object.hasOwn(row,'notice_review')),'lock-off does not expose new private readiness');
   const oldReads=reads,oldParsed=parsed;

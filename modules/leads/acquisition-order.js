@@ -13,7 +13,7 @@ const REASONS=Object.freeze({
  market_location_unconfirmed:'Source-backed distress; the buyer-market location needs review.',
  no_distress:'No property-specific distress evidence recorded. Retained for research.',
  distress_unconfirmed:'Distress evidence needs source review. The record is retained.',
- property_unconfirmed:'Property proof is needed before acquisition review.',
+ property_unconfirmed:'Source-backed distress; verify the property address before acquisition review.',
  property_blocked:'Property review is blocked. The record is retained.'
 });
 const KINDS=Object.freeze({foreclosure_notice:'foreclosure',trustee_sale:'foreclosure',trustee_sale_list:'foreclosure',foreclosure:'foreclosure',
@@ -105,9 +105,9 @@ function evaluate(row,ctx,properties){
  }catch(_){return out(4,'property_blocked');}
  if(property.status==='blocked')return out(4,'property_blocked');
  const evidence=distress(row,ctx.now);
- if(!evidence.declared)return out(2,'no_distress');
- if(!evidence.confirmed)return out(2,'distress_unconfirmed');
- if(property.status!=='verified')return out(3,'property_unconfirmed');
+ if(!evidence.declared)return out(3,'no_distress');
+ if(!evidence.confirmed)return out(3,'distress_unconfirmed');
+ if(property.status!=='verified')return out(2,'property_unconfirmed');
  const place=location(row,property);if(!place)return out(1,'market_location_unconfirmed',evidence.kind);
  const covered=ctx.markets.some(buyer=>{const result=fit.fitLead(buyer,place);return result.fits&&!result.unknown.length;});
  return covered?out(0,'distress_in_market',evidence.kind):out(1,ctx.markets.length?'distress_outside_market':'distress_market_unknown',evidence.kind);
