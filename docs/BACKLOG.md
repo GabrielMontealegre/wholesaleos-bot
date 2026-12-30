@@ -61,6 +61,10 @@ Q6 One follow-up count and truthful retained approval history. TODO.
 Q7 Plain, fast, navigable desktop/phone screens. TODO.
 Q8 Full #599 buyer panel/map/volume counters. TODO.
 Q9 Fluid DealPeak-aligned design. TODO.
+Q10 One shared deal data set: assistant deals/buyers/comps/interactions/Desk orders import with provenance, one record per property (D-072, #636). TODO.
+Q11 New DealPeak design inside the app, phone + computer; absorbs Q9, builds on #635 (D-072, #636). TODO.
+Q12 Installable app + passkey fingerprint/Face ID login; finish #511; D-069 lock switch stays the owner's (D-072, #636). TODO.
+Q13 Email sent only on the owner's tap, montsan.rei, same thread, extends D-061/D-063 C2 (D-072, #636). TODO.
 569k+/597 PAUSED until Q1-Q4 DONE; later card/design/B28-B35 work waits. Full569/599 NOT DONE; red605/606 unmerged and frozen. Architect QA is separate; Codex does not read private production content, import real data, send messages or change PIN lock-off.
 Q0a ASSUMED: AGENTS4(b) permits pinning the queue test's initial clock before its fixed sale date; no assertion, runtime lifecycle/contact gate or date authority changed. Hosted606379/1/0 retained; no retry/waiver.
 Q0a #607 RELEASED57e67b1: first hosted46814122339 PASS380/0/0, automatic8217431918 SUCCESS, public health200/exact dashboard/app/profit5/pipereview5/help5/glossary2 PASS; no private reads/auth controls; local379/1/0 retained, cause unverified, no retry/waiver.
